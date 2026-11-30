@@ -8,8 +8,11 @@ build:
   tools:
     python: "3.12"
 
+# fail_on_warning matches the -W in the docs CI job: a warning that fails CI should not
+# produce a published page.
 sphinx:
   configuration: docs/conf.py
+  fail_on_warning: true
 
 python:
   install:

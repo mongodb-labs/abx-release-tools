@@ -28,6 +28,24 @@ jobs:
       - name: Run the tests
         run: pytest
 
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the docs dependencies
+        run: pip install -r docs/requirements.txt
+      # -W turns warnings into errors, so a broken reference or an unreferenced page fails here
+      # rather than shipping a silently wrong page. Read the Docs builds the same tree.
+      - name: Build the docs
+        run: sphinx-build -b html -W docs docs/_build/html
+
   shellcheck:
     name: shellcheck
     runs-on: ubuntu-latest
