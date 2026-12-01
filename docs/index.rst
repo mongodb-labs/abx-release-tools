@@ -3,8 +3,8 @@ abx-release-tools
 
 Shared release tooling for ABX (AI Builder Experience) integrations.
 
-The tooling covers the four secure-release steps every ABX release
-needs, plus the setup action that precedes them:
+The tooling covers the three secure-release steps every ABX release
+needs, plus setup and publishing.
 
 - :doc:`Setup <setup>`
 - :doc:`Dependency scanning with SilkBomb <scanning>`
