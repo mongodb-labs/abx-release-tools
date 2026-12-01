@@ -10,10 +10,9 @@ and CISA secure-by-design.
 ABX releases meet the SSDLC release phase requirements with the
 tooling in this repository: SilkBomb for the SBOM, Garasign for
 signatures, Papertrail or the authorized-publication report for
-tracing, and trusted publishing for PyPI. The DBX Repository and
-Commit Security Policy adds the repository controls: protected
-branches and tags, required review and checks, signed commits, and a
-MongoDB email address.
+tracing, and trusted publishing for PyPI. ABX repositories must also
+have protected branches and tags, required review and checks, signed
+commits, and a MongoDB email address.
 
 This page lists the tickets and repository settings to apply before
 the first release. Do the team steps once per team. Do the repo steps
