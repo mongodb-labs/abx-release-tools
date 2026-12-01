@@ -1,8 +1,23 @@
 Onboarding
 ==========
 
-ABX onboarding covers the tickets and repository settings that SSDLC
-compliance requires before any release step.
+MongoDB's Secure Software Development Lifecycle (SSDLC) is the
+standard way we build, test, release, and operate software securely.
+It has five phases: plan and design, build, test and verify, release
+and deploy, and operate and monitor. It aligns with NIST SSDF, BSIMM,
+and CISA secure-by-design.
+
+ABX releases meet the SSDLC release phase requirements with the
+tooling in this repository: SilkBomb for the SBOM, Garasign for
+signatures, Papertrail or the authorized-publication report for
+tracing, and trusted publishing for PyPI. The DBX Repository and
+Commit Security Policy adds the repository controls: protected
+branches and tags, required review and checks, signed commits, and a
+MongoDB email address.
+
+This page lists the tickets and repository settings to apply before
+the first release. Do the team steps once per team. Do the repo steps
+once per repository.
 
 Team onboarding
 ---------------
