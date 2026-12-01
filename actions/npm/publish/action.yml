@@ -1,0 +1,49 @@
+# ABX-specific: a thin wrapper around `npm publish` with npm trusted publishing.
+# The caller grants `id-token: write` and runs on a GitHub-hosted runner. npm
+# exchanges the OIDC token for a short-lived publish token, so no NPM_TOKEN is
+# stored. Provenance is generated automatically for a public package in a public
+# repository; do not pass `--provenance`.
+name: NPM Publish
+description: Publish a package to npm with trusted publishing. No stored token.
+inputs:
+  working_directory:
+    description: Directory that holds package.json.
+    default: "."
+  tag:
+    description: Dist-tag to publish under.
+    default: latest
+  access:
+    description: Access level for a scoped package, public or restricted. Empty leaves the npm default.
+    default: ""
+  registry_url:
+    description: npm registry URL.
+    default: https://registry.npmjs.org/
+  dry_run:
+    description: Print what would be published without publishing.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Publish
+      shell: bash
+      working-directory: ${{ inputs.working_directory }}
+      env:
+        TAG: ${{ inputs.tag }}
+        ACCESS: ${{ inputs.access }}
+        REGISTRY_URL: ${{ inputs.registry_url }}
+        DRY_RUN: ${{ inputs.dry_run }}
+      run: |
+        set -euo pipefail
+
+        : "${ACTIONS_ID_TOKEN_REQUEST_URL:?not set; the job needs id-token: write}"
+
+        args=(--tag "$TAG" --registry "$REGISTRY_URL")
+        if [ -n "$ACCESS" ]; then
+          args+=(--access "$ACCESS")
+        fi
+        if [ "$DRY_RUN" = "true" ]; then
+          args+=(--dry-run)
+        fi
+
+        npm publish "${args[@]}"

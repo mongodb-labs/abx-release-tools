@@ -11,6 +11,7 @@ needs, plus setup and publishing:
 - :doc:`Artifact signing with Garasign <signing>`
 - :doc:`Artifact tracing with the authorized-publication report <tracing>`
 - :doc:`Publishing Python libraries with Trusted Publishing <publishing>`
+- :doc:`Publishing npm packages with Trusted Publishing <npm-publishing>`
 
 .. toctree::
    :hidden:
@@ -21,14 +22,6 @@ needs, plus setup and publishing:
    Artifact signing with Garasign <signing>
    Artifact tracing: the authorized-publication report <tracing>
    Publishing Python libraries with Trusted Publishing <publishing>
+   Publishing npm packages with Trusted Publishing <npm-publishing>
 
-All four steps run on GitHub Actions.
-
-The input SBOM is built with ``scripts/generate-sbom.sh``. See
-:doc:`scanning`.
-
-Provenance and the verification trail live in the repo README. Pin
-every action to a commit SHA in real workflows.
-
-Read the Docs builds this site from ``.readthedocs.yaml`` at the root
-of the repository.
+All steps run on GitHub Actions.

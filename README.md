@@ -12,6 +12,7 @@ POC. Covers the four steps of an ABX release; the
 - [Artifact signing with Garasign](docs/signing.rst)
 - [Artifact tracing: the authorized-publication report](docs/tracing.rst)
 - [Publishing Python libraries with Trusted Publishing](docs/publishing.rst)
+- [Publishing npm packages with Trusted Publishing](docs/npm-publishing.rst)
 
 ## Documentation
 
@@ -41,13 +42,16 @@ uses: mongodb-labs/abx-release-tools/actions/authorized-pub@main
 uses: mongodb-labs/abx-release-tools/actions/upload-s3-assets@main
 uses: mongodb-labs/abx-release-tools/actions/python/generate-sbom@main
 uses: mongodb-labs/abx-release-tools/actions/python/publish@main
+uses: mongodb-labs/abx-release-tools/actions/npm/publish@main
 ```
 
 Pin to a commit SHA in real workflows.
 
-The `python/publish` action needs `permissions: id-token: write` on the
-publish job. PyPI trusted publishing exchanges the GitHub OIDC token for the
-upload; without the permission the publish step fails.
+The `python/publish` and `npm/publish` actions need
+`permissions: id-token: write` on the publish job. Trusted publishing
+exchanges the GitHub OIDC token for a short-lived publish token; without the
+permission the publish step fails. The npm job must run on a GitHub-hosted
+runner with npm CLI 11.5.1 or later and Node 22.14.0 or later.
 
 The `sbom`, `gpg-sign`, `authorized-pub`, and `upload-s3-assets`
 actions expect the environment set up by the `setup` action (`RELEASE_ASSETS`,
@@ -58,6 +62,8 @@ actions expect the environment set up by the `setup` action (`RELEASE_ASSETS`,
 the `sbom.json` that `sbom` then reads, so run it before `sbom`. Name the
 project type if the repo keeps its dependencies anywhere but
 `requirements.txt`; see [the scanning docs](docs/scanning.rst).
+
+`npm/publish` needs no `setup`: it publishes to npm with the OIDC token.
 
 To trace a release from GitHub Actions, `authorized-pub` writes
 `authorized-publication.txt` and `upload-s3-assets` puts it in the release S3
