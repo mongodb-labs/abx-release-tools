@@ -22,8 +22,8 @@ If the repository is in the ``mongodb`` org, file a DevProd ticket to
 onboard it to Kondukto. A token alone is not enough: the repository
 must exist on the Kondukto side for the SBOM upload to land.
 
-Create the release environment
-------------------------------
+GitHub Settings: create the release environment
+-----------------------------------------------
 
 A repo admin creates it under Settings, Environments. Name it
 ``release``. The name must match the ``sub`` claim in the trust policy
@@ -57,8 +57,8 @@ Environment variables:
 
 The ``setup`` action reads these; see :doc:`setup`.
 
-Protect the branches and tags
------------------------------
+GitHub Settings: protect the branches and tags
+----------------------------------------------
 
 Under Settings, Rules, Rulesets, create or modify a branch ruleset and
 a tag ruleset. The SSDLC requires signed commits and protected
