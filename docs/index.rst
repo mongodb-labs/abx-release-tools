@@ -24,11 +24,6 @@ needs, plus the setup action that precedes them:
 
 All four steps run on GitHub Actions.
 
-.. note::
-
-   Publishing must run on GitHub Actions. Trusted publishing uses a
-   GitHub OIDC token for PyPI and npm.
-
 The input SBOM is built with ``scripts/generate-sbom.sh``. See
 :doc:`scanning`.
 
