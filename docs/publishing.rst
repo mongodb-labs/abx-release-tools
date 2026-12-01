@@ -1,5 +1,5 @@
-Python publishing
-=================
+Publishing Python libraries with Trusted Publishing
+===================================================
 
 GitHub Actions: ``python/publish``
 ----------------------------------

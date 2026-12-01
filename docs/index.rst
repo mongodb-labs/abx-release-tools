@@ -10,7 +10,7 @@ needs, plus the setup action that precedes them:
 - :doc:`Dependency scanning with SilkBomb <scanning>`
 - :doc:`Artifact signing with Garasign <signing>`
 - :doc:`Artifact tracing with the authorized-publication report <tracing>`
-- :doc:`Python publishing <publishing>`
+- :doc:`Publishing Python libraries with Trusted Publishing <publishing>`
 
 .. toctree::
    :hidden:
@@ -20,7 +20,7 @@ needs, plus the setup action that precedes them:
    Dependency scanning with SilkBomb <scanning>
    Artifact signing with Garasign <signing>
    Artifact tracing: the authorized-publication report <tracing>
-   Python publishing <publishing>
+   Publishing Python libraries with Trusted Publishing <publishing>
 
 All four steps run on GitHub Actions.
 
