@@ -25,7 +25,7 @@ must exist on the Kondukto side for the SBOM upload to land.
 GitHub Settings: create the release environment
 -----------------------------------------------
 
-A repo admin creates it under Settings, Environments. Name it
+A repo admin creates it under Settings → Environments. Name it
 ``release``. The name must match the ``sub`` claim in the trust policy
 in :doc:`setup`; under any other name the role cannot be assumed.
 
@@ -60,7 +60,7 @@ The ``setup`` action reads these; see :doc:`setup`.
 GitHub Settings: protect the branches and tags
 ----------------------------------------------
 
-Under Settings, Rules, Rulesets, create or modify a branch ruleset and
+Under Settings → Rules → Rulesets, create or modify a branch ruleset and
 a tag ruleset. The SSDLC requires signed commits and protected
 branches and tags. The ruleset contents are in the ABX release how-to
 guides.
