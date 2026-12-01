@@ -10,8 +10,7 @@ POC. Covers the four steps of an ABX release; the
 
 - [Dependency scanning with SilkBomb](docs/scanning.rst)
 - [Artifact signing with Garasign](docs/signing.rst)
-- [Artifact tracing: Papertrail or the authorized-publication
-  report](docs/tracing.rst)
+- [Artifact tracing: the authorized-publication report](docs/tracing.rst)
 - [Trusted publishing to PyPI](docs/publishing.rst)
 
 ## Documentation
@@ -210,7 +209,7 @@ drivers-github-tools into this repo first, then use it from here.
 ## Maintenance rules
 
 - This repo is ABX-owned. ABX re-pins action SHAs, fixes lint findings, and
-  adapts when DevProd changes SilkBomb, Garasign, or Papertrail interfaces.
+  adapts when DevProd changes SilkBomb or Garasign interfaces.
 - Generic fixes go upstream to drivers-github-tools too, so drift stays
   visible instead of silent.
 - Run `pre-commit run --all-files` before committing, and `pytest`.

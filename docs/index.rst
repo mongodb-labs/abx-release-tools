@@ -13,7 +13,7 @@ needs, plus the setup action that precedes them:
    Setup <setup>
    Dependency scanning with SilkBomb <scanning>
    Artifact signing with Garasign <signing>
-   Artifact tracing: Papertrail or the authorized-publication report <tracing>
+   Artifact tracing: the authorized-publication report <tracing>
    Trusted publishing to PyPI <publishing>
 
 All four steps run on GitHub Actions. Publishing must run there,

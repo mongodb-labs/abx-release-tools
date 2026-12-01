@@ -10,8 +10,8 @@ and deploy, and operate and monitor. It aligns with `NIST SSDF <https://csrc.nis
 
 ABX releases meet the SSDLC release phase requirements with the
 tooling in this repository: SilkBomb for the SBOM, Garasign for
-signatures, Papertrail or the authorized-publication report for
-tracing, and trusted publishing for PyPI. ABX repositories must also
+signatures, the authorized-publication report for tracing, and trusted
+publishing for PyPI. ABX repositories must also
 have protected branches and tags, required review and checks, signed
 commits, and a MongoDB email address.
 
@@ -79,8 +79,38 @@ Add the workflows
 
 Last, add workflows that call the actions in this repository, pinned
 to a commit SHA. ``setup`` runs first; the rest follow in the order
-the release needs them.
+the release needs them. For example:
 
-ABX repositories do not use ``drivers-github-tools`` directly. When a
-repository needs one of those actions, extract it into this repository
-first, then use it from here. The README explains why.
+.. code-block:: yaml
+
+   release:
+     runs-on: ubuntu-latest
+     environment: release
+     permissions:
+       contents: read
+       id-token: write
+     steps:
+       - uses: actions/checkout@<sha>
+       # A build step writes dist/.
+       - uses: mongodb-labs/abx-release-tools/actions/setup@<sha>
+         with:
+           aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
+           aws_region_name: ${{ vars.AWS_REGION_NAME }}
+           aws_secret_id: ${{ secrets.AWS_SECRET_ID }}
+       - uses: mongodb-labs/abx-release-tools/actions/python/generate-sbom@<sha>
+       - uses: mongodb-labs/abx-release-tools/actions/sbom@<sha>
+       - uses: mongodb-labs/abx-release-tools/actions/gpg-sign@<sha>
+         with:
+           filenames: dist/*
+       - uses: mongodb-labs/abx-release-tools/actions/authorized-pub@<sha>
+         with:
+           product_name: <product>
+           release_version: ${{ inputs.version }}
+           filenames: dist/*
+       - uses: mongodb-labs/abx-release-tools/actions/upload-s3-assets@<sha>
+         with:
+           product_name: <product>
+           version: ${{ inputs.version }}
+       - uses: mongodb-labs/abx-release-tools/actions/python/publish@<sha>
+         with:
+           dist_path: dist/
