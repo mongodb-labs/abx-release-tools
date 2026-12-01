@@ -160,3 +160,20 @@ them to the project.
            run: |
              gh release create "$GITHUB_REF_NAME" --verify-tag --notes "Release $GITHUB_REF_NAME"
              gh release upload "$GITHUB_REF_NAME" --clobber release/*
+
+.. note::
+
+   Replace these when you copy the example:
+
+   - Every ``<sha>`` with the pinned commit SHA. Pin
+     ``actions/checkout`` and ``actions/setup-python`` too.
+   - ``<product>`` with the package name.
+   - The tag pattern and the ``${GITHUB_REF_NAME#v}`` strip if the tag
+     has a prefix.
+   - The SBOM ``source`` and ``source_path`` if the project does not
+     use ``requirements.txt``.
+   - The build step and the Python version.
+
+   The earlier sections give the prerequisites: the ``release``
+   environment, the AWS secret and role, Kondukto onboarding, and the
+   PyPI pending publisher.
