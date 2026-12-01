@@ -104,9 +104,6 @@ fails the step, as does a newline in any of them (docker env files are
 line-oriented). The files are written under ``RUNNER_TEMP`` with
 ``umask 077``.
 
-It also sets the git identity to ``mongodb-dbx-release-bot[bot]`` for
-release commits and tags.
-
 AWS setup
 ---------
 
