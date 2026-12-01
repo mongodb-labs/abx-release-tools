@@ -9,7 +9,7 @@ needs, plus the setup action that precedes them:
 .. toctree::
    :maxdepth: 2
 
-   Onboarding a team and a repo <onboarding>
+   Repository onboarding <onboarding>
    Setup <setup>
    Dependency scanning with SilkBomb <scanning>
    Artifact signing with Garasign <signing>
