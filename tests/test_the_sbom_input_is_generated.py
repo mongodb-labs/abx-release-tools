@@ -121,7 +121,7 @@ def test_an_empty_sbom_file_fails_the_step(tmp_path: Path, argv_log) -> None:
 
 
 def test_the_action_runs_the_same_script(tmp_path: Path, argv_log) -> None:
-    """One copy of the shell, two CI systems. The action reaches it by walking up from
+    """One copy of the shell. The action reaches it by walking up from
     ``github.action_path``, so this fails if the action moves directory."""
     result = run_step(
         "python/generate-sbom",

@@ -29,16 +29,8 @@ file when the repo moves or renames.
 ## Layout
 
 - `actions/`: GitHub Actions composite actions, consumed with `uses:`.
-- `evergreen/`: shell scripts a project's Evergreen config calls, plus the
-  thin function templates that call them. Clone this repo at run time and run
-  the scripts from the clone, the way the drivers consume
-  [drivers-evergreen-tools](https://github.com/mongodb-labs/drivers-evergreen-tools).
-  The scripts are shared; the YAML is copied, because Evergreen built-ins such
-  as `ec2.assume_role` and `papertrail.trace` have no shell equivalent.
-- `scripts/`: shell both CI systems run. `generate-sbom.sh` is called by the
-  Evergreen `generate_sbom` function and by the `python/generate-sbom` action,
-  so it sits here rather than under `evergreen/`. One copy, so a fix reaches
-  both.
+- `scripts/`: shell the actions run. `generate-sbom.sh` is called by the
+  `python/generate-sbom` action and by the tests.
 
 ## Usage
 
@@ -81,9 +73,8 @@ at commit `99b1cbd729bc83bf7fc74e1b2a97fffad3d65d7b`, then hardened. Each file
 carries a provenance comment listing what diverges and why.
 
 One action is not extracted: `python/generate-sbom`. Upstream has no such
-action, because upstream leaves making the input SBOM to the caller. The
-Evergreen path here wraps that step, so the two CI systems disagreed on who
-owns it. Its file says so.
+action, because upstream leaves making the input SBOM to the caller. Its
+file says so.
 
 Action names and outputs are unchanged. Two behaviours changed deliberately,
 both recorded under "Input contract" below. Nothing changed silently: the rule
@@ -98,31 +89,6 @@ which pins the same commit the actions were extracted from: `setup` and
 `full-report`, and `upload-s3-assets` in post-publish. The hardening above means the bytes this repo
 ships are ahead of upstream; the upstream fixes are tracked in
 [PYTHON-6234](https://jira.mongodb.org/browse/PYTHON-6234).
-
-The Evergreen scripts and templates follow public, working Evergreen release
-pipelines. Each file cites its source:
-
-- `evergreen/sign_artifacts.yml`: mongodb/mongo-rust-driver
-  (`.evergreen/releases.yml`, `.evergreen/release-sign.sh`).
-- `evergreen/silkbomb.yml`: mongodb/mongo-csharp-driver
-  (`evergreen/evergreen.yml`, `evergreen/upload-sbom.sh`). `upload` only; the
-  augmented SBOM that ships with a release comes from the GitHub Actions
-  `sbom` action.
-- `evergreen/papertrail.yml`: mongodb/mongo-java-driver (`.evergreen/.evg.yml`)
-  and mongodb/mongo-rust-driver (`.evergreen/releases.yml`).
-
-The clone-and-call-the-scripts arrangement follows
-[drivers-evergreen-tools](https://github.com/mongodb-labs/drivers-evergreen-tools),
-which pymongo and the Rust driver consume that way: `include:` entries in both
-projects are same-repo paths, neither declares an Evergreen module, and the
-shared repo arrives as a clone at `$DRIVERS_TOOLS` whose scripts the config
-calls.
-
-The scripts carry the same fixes as the actions: the credential env file is
-truncated not appended, written under `umask 077`, and rejected if a value
-holds a newline; `gpg` is pinned with `--local-user`; file names reach the
-container as positional arguments rather than as script text; and every
-expansion that reaches a command line is quoted.
 
 ## Hardening
 
@@ -234,8 +200,8 @@ by it. A real release is still the first test of those.
 
 The drivers-github-tools release pipeline around `python/post-publish`
 (`full-report`, `bump-version`, `tag-version`, `compliance-report`) is not
-extracted. ABX repos do not use the Evergreen +
-S3 release pipeline those actions assume. `git-sign` is not shipped: no ABX
+extracted. ABX repos do not use the S3 release pipeline those actions
+assume. `git-sign` is not shipped: no ABX
 repo signs release tags in CI. A person signs the tag with SSH and pushes it,
 which triggers the release workflow. ABX repos never use drivers-github-tools
 directly: when a repo needs one of those actions, extract it from

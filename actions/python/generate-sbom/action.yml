@@ -1,11 +1,9 @@
 # ABX-specific: not extracted from upstream. Produces the input SBOM that the
 # `sbom` action feeds to SilkBomb. `sbom` reads sbom_in_path and assumes the
-# file is already there; upstream leaves making it to the caller, and the
-# Evergreen path wraps it, so the two CI systems disagreed on who owns the
-# step. This action closes that gap.
+# file is already there; upstream leaves making it to the caller. This action
+# closes that gap.
 #
-# The work is in scripts/generate-sbom.sh, which the Evergreen generate_sbom
-# function also calls. One copy, so a fix reaches both.
+# The work is in scripts/generate-sbom.sh, which the tests also call.
 name: Generate the input SBOM
 description: Builds a CycloneDX SBOM for a Python project with cyclonedx-py.
 inputs:

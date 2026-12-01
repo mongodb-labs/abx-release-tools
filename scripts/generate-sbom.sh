@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 # Generate the input SBOM for SilkBomb from a Python project.
 #
-# Shared by both CI systems, which is why it sits here and not under
-# evergreen/: the Evergreen generate_sbom function calls it, and so does the
-# python/generate-sbom action. SilkBomb consumes the file this writes; it does
-# not produce it.
+# Called by the python/generate-sbom action and by the tests. SilkBomb consumes
+# the file this writes; it does not produce it.
 #
 # cyclonedx-py reads one project type per subcommand, and the default,
 # requirements, reads requirements.txt from the working directory. A project
