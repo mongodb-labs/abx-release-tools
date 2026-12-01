@@ -80,7 +80,10 @@ Add the workflows
 
 Last, add workflows that call the actions in this repository, pinned
 to a commit SHA. ``setup`` runs first; the rest follow in the order
-the release needs them. For example:
+the release needs them. The example below shows the order. Only the
+``mongodb-labs/abx-release-tools`` steps come from this repository;
+the checkout, build, version, and release steps are examples, so adapt
+them to the project.
 
 .. code-block:: yaml
 
@@ -122,19 +125,27 @@ the release needs them. For example:
              aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
              aws_region_name: ${{ vars.AWS_REGION_NAME }}
              aws_secret_id: ${{ secrets.AWS_SECRET_ID }}
+         # The default reads requirements.txt. Pass the project type and its
+         # path when the project keeps dependencies elsewhere.
          - uses: mongodb-labs/abx-release-tools/actions/python/generate-sbom@<sha>
+           with:
+             source: requirements
+             source_path: requirements.txt
          - uses: mongodb-labs/abx-release-tools/actions/sbom@<sha>
          - uses: mongodb-labs/abx-release-tools/actions/gpg-sign@<sha>
            with:
              filenames: dist/*
+         - name: Collect the release files
+           run: |
+             mkdir -p release
+             cp dist/* release/
+             cp "$RELEASE_ASSETS"/*.sig release/
+             cp "$RELEASE_ASSETS"/cyclonedx.sbom.json release/
          - uses: mongodb-labs/abx-release-tools/actions/authorized-pub@<sha>
            with:
              product_name: <product>
              release_version: ${{ env.VERSION }}
-             filenames: |
-               dist/*
-               ${{ env.RELEASE_ASSETS }}/*.sig
-               ${{ env.RELEASE_ASSETS }}/cyclonedx.sbom.json
+             filenames: release/*
              token: ${{ github.token }}
          - uses: mongodb-labs/abx-release-tools/actions/upload-s3-assets@<sha>
            with:
@@ -148,5 +159,4 @@ the release needs them. For example:
              GH_TOKEN: ${{ github.token }}
            run: |
              gh release create "$GITHUB_REF_NAME" --verify-tag --notes "Release $GITHUB_REF_NAME"
-             gh release upload "$GITHUB_REF_NAME" --clobber \
-               dist/* "$RELEASE_ASSETS"/*.sig "$RELEASE_ASSETS"/cyclonedx.sbom.json
+             gh release upload "$GITHUB_REF_NAME" --clobber release/*
