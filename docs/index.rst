@@ -75,3 +75,6 @@ outright: both systems build it with the same script. See
 
 Provenance and the verification trail live in the repo README. Pin
 every action to a commit SHA in real workflows.
+
+Read the Docs builds this site from ``.readthedocs.yaml`` at the root
+of the repository.
