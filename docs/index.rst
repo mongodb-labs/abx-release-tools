@@ -11,6 +11,7 @@ needs, plus setup and publishing:
 - :doc:`Artifact signing with Garasign <signing>`
 - :doc:`Artifact tracing with the authorized-publication report <tracing>`
 - Trusted Publishing
+
   - :doc:`Python <publishing>`
   - :doc:`npm <npm-publishing>`
 
