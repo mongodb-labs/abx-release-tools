@@ -9,7 +9,9 @@ GitHub Actions: ``authorized-pub`` and ``upload-s3-assets``
 -----------------------------------------------------------
 
 Run the two actions in that order; there is no release chain that runs
-them for you. Run ``setup`` first. Both take a ``filenames`` input
+them for you. Complete the :ref:`S3 bucket <onboarding-aws-s3>` step
+first, then run the :doc:`setup action <setup>`. Both take a
+``filenames`` input
 under the contract in :doc:`signing`: space- or newline-separated, each
 a glob, unmatched patterns error.
 

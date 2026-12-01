@@ -1,9 +1,11 @@
 Setup action
 ============
 
-The ``setup`` action prepares the release environment. Run it first:
-every other action except ``python/publish`` reads the environment it
-writes.
+The ``setup`` action prepares the release environment. Complete the
+:ref:`release environment step <onboarding-release-environment>` first.
+Run ``setup`` before the
+other actions: every other action except ``python/publish`` reads the
+environment it writes.
 
 GitHub Actions: ``setup``
 -------------------------

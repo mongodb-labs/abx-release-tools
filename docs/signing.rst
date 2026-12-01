@@ -5,7 +5,9 @@ GitHub Actions: ``gpg-sign``
 ----------------------------
 
 Signs release artifacts with the Garasign container and moves the
-detached ``.sig`` files to ``RELEASE_ASSETS``. Run ``setup`` first.
+detached ``.sig`` files to ``RELEASE_ASSETS``. Complete the
+:ref:`AWS secret and role <onboarding-aws-secret>` step first, then run
+the :doc:`setup action <setup>`.
 
 The ``filenames`` input contract, shared by every action that takes a
 file list: entries may be **space- or newline-separated**, and each may

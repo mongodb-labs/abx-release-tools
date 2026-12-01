@@ -21,6 +21,8 @@ Complete the onboarding steps on this page to prepare a new repository to use
 the GitHub Actions in `abx-release-tools
 <https://github.com/mongodb-labs/abx-release-tools>`_.
 
+.. _onboarding-release-environment:
+
 GitHub Settings: create the release environment
 -----------------------------------------------
 
@@ -66,17 +68,16 @@ a tag ruleset. The SSDLC requires signed commits and protected
 branches and tags. The ruleset contents are in the ABX release how-to
 guides.
 
-.. note::
-
-   The release tag is a human action. A person signs the tag with SSH
-   and pushes it, and the tag push triggers the release workflow. The
-   workflow never pushes a commit or a tag, so it needs no release bot,
-   no GitHub App id or private key, and no ruleset bypass actor. CI
-   uses ``GITHUB_TOKEN`` only to create the GitHub Release and to read
-   the releaser's name. ``strands-mongodb`` works this way.
+.. _onboarding-aws-secret:
 
 AWS: Create the secret and role
 -------------------------------
+
+.. important::
+
+   ABX does not have its own AWS account yet. Until it does, releases
+   use the drivers AWS account. Track the request in
+   `ABX-24 <https://jira.mongodb.org/browse/ABX-24>`_.
 
 The release infrastructure lives in the ABX AWS account: the secret
 and the role below.
@@ -134,8 +135,8 @@ IAM role trust policy
 ~~~~~~~~~~~~~~~~~~~~~
 
 The role trusts the GitHub OIDC provider for one environment. Replace
-the account ID and repository with your values. Keep the environment
-name ``release``.
+the account ID, repository, and IDs with your values. Keep the
+environment name ``release``.
 
 .. code-block:: json
 
@@ -151,14 +152,22 @@ name ``release``.
          "Condition": {
            "StringEquals": {
              "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-             "token.actions.githubusercontent.com:sub": "repo:<org>/<repo>:environment:release"
+             "token.actions.githubusercontent.com:sub": [
+               "repo:<org>/<repo>:environment:release",
+               "repo:<org>@<owner-id>/<repo>@<repo-id>:environment:release"
+             ]
            }
          }
        }
      ]
    }
 
-The environment name in the subject must be ``release``.
+The environment name in the subject must be ``release``. GitHub uses
+the second subject format for repositories created after July 15, 2026,
+or after an opt-in. Keep both values while repositories use both
+formats.
+
+.. _onboarding-aws-s3:
 
 AWS: Create an S3 bucket
 ------------------------
@@ -191,6 +200,8 @@ The bucket ARN is ``arn:aws:s3:::abx-release-assets``, and the objects
 are under ``arn:aws:s3:::abx-release-assets/*``. The role needs write
 access to the object ARN; the policy is above.
 
+.. _onboarding-kondukto:
+
 Kondukto: Create a project
 --------------------------
 
@@ -208,3 +219,24 @@ GitHub Actions: Add the workflows
 Next, add the workflows that call the actions in this repository, pinned
 to a commit SHA. :doc:`setup <setup>` runs first; the rest follow in
 the order the release needs them.
+
+.. code-block:: text
+
+   .github/workflows/
+   └── release-python.yml
+       ├── build
+       │   └── python/generate-sbom
+       ├── sign
+       │   ├── setup
+       │   ├── sbom
+       │   └── gpg-sign
+       ├── publish
+       │   └── python/publish
+       └── trace
+           ├── setup
+           ├── authorized-pub
+           └── upload-s3-assets
+
+A repository that publishes one package needs one release workflow.
+For a complete example, see the `strands-mongodb release workflow
+<https://github.com/mongodb/strands-mongodb/blob/main/.github/workflows/release-python.yml>`_.

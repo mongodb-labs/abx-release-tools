@@ -1,15 +1,19 @@
 Dependency scanning
 ===================
 
-Dependency scanning uses SilkBomb through the ``sbom`` action. Run
-:doc:`setup` first: the Kondukto token comes from the AWS secret.
+Dependency scanning uses SilkBomb through the ``sbom`` action.
+Complete the :ref:`Kondukto onboarding <onboarding-kondukto>` first,
+then run the :doc:`setup action <setup>`. ``setup`` reads the
+``kondukto-token`` key from the AWS secret and writes
+``KONDUKTO_ENVFILE``. ``sbom`` passes that file to the SilkBomb
+container.
 
 GitHub Actions: ``sbom``
 ------------------------
 
 The ``sbom`` action generates an SBOM with SilkBomb, then augments it.
 It writes ``cyclonedx.sbom.json`` to both ``RELEASE_ASSETS`` and
-``S3_ASSETS``. Run ``setup`` first.
+``S3_ASSETS``. Run the :doc:`setup action <setup>` first.
 
 Usage
 -----
