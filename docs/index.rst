@@ -6,8 +6,14 @@ Shared release tooling for ABX (AI Builder Experience) integrations.
 The tooling covers the four secure-release steps every ABX release
 needs, plus the setup action that precedes them:
 
+- :doc:`Setup <setup>`
+- :doc:`Dependency scanning with SilkBomb <scanning>`
+- :doc:`Artifact signing with Garasign <signing>`
+- :doc:`Artifact tracing with the authorized-publication report <tracing>`
+- :doc:`Trusted publishing to PyPI <publishing>`
+
 .. toctree::
-   :maxdepth: 2
+   :hidden:
 
    Repository onboarding <onboarding>
    Setup <setup>
