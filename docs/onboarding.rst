@@ -14,9 +14,10 @@ tracing, and trusted publishing for PyPI. ABX repositories must also
 have protected branches and tags, required review and checks, signed
 commits, and a MongoDB email address.
 
-Before the first release, file these tickets and apply these
-repository settings. A release fails without them. Do the team steps
-once per team, and the repo steps once per repository.
+These tickets and repository settings must be in place before the
+first release. A release fails without them. Team steps are done once
+per team, and repo steps once per repository. Confirm that both are
+complete.
 
 Team onboarding
 ---------------
