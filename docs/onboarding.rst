@@ -4,8 +4,9 @@ Onboarding
 MongoDB's Secure Software Development Lifecycle (SSDLC) is the
 standard way we build, test, release, and operate software securely.
 It has five phases: plan and design, build, test and verify, release
-and deploy, and operate and monitor. It aligns with NIST SSDF, BSIMM,
-and CISA secure-by-design.
+and deploy, and operate and monitor. It aligns with `NIST SSDF <https://csrc.nist.gov/projects/ssdf>`_,
+`BSIMM <https://www.bsimm.com/>`_, and
+`CISA secure-by-design <https://www.cisa.gov/securebydesign>`_.
 
 ABX releases meet the SSDLC release phase requirements with the
 tooling in this repository: SilkBomb for the SBOM, Garasign for
