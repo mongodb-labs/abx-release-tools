@@ -10,8 +10,9 @@ needs, plus setup and publishing:
 - :doc:`Dependency scanning with SilkBomb <scanning>`
 - :doc:`Artifact signing with Garasign <signing>`
 - :doc:`Artifact tracing with the authorized-publication report <tracing>`
-- :doc:`Publishing Python libraries with Trusted Publishing <publishing>`
-- :doc:`Publishing npm packages with Trusted Publishing <npm-publishing>`
+- Trusted Publishing
+  - :doc:`Python <publishing>`
+  - :doc:`npm <npm-publishing>`
 
 .. toctree::
    :hidden:
