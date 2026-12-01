@@ -4,8 +4,9 @@ abx-release-tools
 Shared release tooling for ABX (AI Builder Experience) integrations.
 
 The tooling covers the three secure-release steps every ABX release
-needs, plus setup and publishing:
+needs, plus onboarding, setup, and publishing:
 
+- :doc:`Repository onboarding <onboarding>`
 - :doc:`Setup <setup>`
 - :doc:`Dependency scanning with SilkBomb <scanning>`
 - :doc:`Artifact signing with Garasign <signing>`
