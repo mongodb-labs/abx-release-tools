@@ -5,8 +5,7 @@ This page is the SSDLC compliance checklist for a new ABX team member.
 It lists the tickets to file and the repository settings to apply
 before any release step runs.
 
-The other pages describe how to run the release steps. This page
-describes what must be in place first.
+The other pages assume this page is complete.
 
 :doc:`setup` covers the AWS side: the bucket, the IAM policy, the
 trust policy, and the keys the release secret holds. This page covers
