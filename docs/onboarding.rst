@@ -1,21 +1,8 @@
 Onboarding
 ==========
 
-This page is the SSDLC compliance checklist for a new ABX team member.
-It lists the tickets to file and the repository settings to apply
-before any release step runs.
-
-:doc:`setup` covers the AWS side: the bucket, the IAM policy, the
-trust policy, and the keys the release secret holds. This page covers
-the work around it, and says where each value comes from.
-
-Account-specific values are written as placeholders. The real values
-are in the ABX release how-to guides. This repository is public, so it
-does not carry AWS account ids, secret ARNs, or internal links.
-
-Do the team steps once per team. Do the repo steps once per
-repository. Every step below is an SSDLC control. A release that skips
-one is not compliant.
+ABX onboarding covers the tickets and repository settings that SSDLC
+compliance requires before any release step.
 
 Team onboarding
 ---------------
