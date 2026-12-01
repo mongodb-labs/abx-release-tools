@@ -83,34 +83,66 @@ the release needs them. For example:
 
 .. code-block:: yaml
 
-   release:
-     runs-on: ubuntu-latest
-     environment: release
-     permissions:
-       contents: read
-       id-token: write
-     steps:
-       - uses: actions/checkout@<sha>
-       # A build step writes dist/.
-       - uses: mongodb-labs/abx-release-tools/actions/setup@<sha>
-         with:
-           aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
-           aws_region_name: ${{ vars.AWS_REGION_NAME }}
-           aws_secret_id: ${{ secrets.AWS_SECRET_ID }}
-       - uses: mongodb-labs/abx-release-tools/actions/python/generate-sbom@<sha>
-       - uses: mongodb-labs/abx-release-tools/actions/sbom@<sha>
-       - uses: mongodb-labs/abx-release-tools/actions/gpg-sign@<sha>
-         with:
-           filenames: dist/*
-       - uses: mongodb-labs/abx-release-tools/actions/authorized-pub@<sha>
-         with:
-           product_name: <product>
-           release_version: ${{ inputs.version }}
-           filenames: dist/*
-       - uses: mongodb-labs/abx-release-tools/actions/upload-s3-assets@<sha>
-         with:
-           product_name: <product>
-           version: ${{ inputs.version }}
-       - uses: mongodb-labs/abx-release-tools/actions/python/publish@<sha>
-         with:
-           dist_path: dist/
+   name: Release
+
+   on:
+     push:
+       tags:
+         - 'v*'
+
+   permissions:
+     contents: read
+
+   jobs:
+     release:
+       runs-on: ubuntu-latest
+       environment: release
+       permissions:
+         contents: write   # Create and fill the GitHub Release.
+         id-token: write   # AWS and PyPI trust the OIDC token.
+       steps:
+         - uses: actions/checkout@<sha>
+           with:
+             persist-credentials: false
+         - uses: actions/setup-python@<sha>
+           with:
+             python-version: '3.12'
+         - name: Set the version from the tag
+           run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+         - name: Build
+           run: |
+             pip install build
+             python -m build
+         - uses: mongodb-labs/abx-release-tools/actions/setup@<sha>
+           with:
+             aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
+             aws_region_name: ${{ vars.AWS_REGION_NAME }}
+             aws_secret_id: ${{ secrets.AWS_SECRET_ID }}
+         - uses: mongodb-labs/abx-release-tools/actions/python/generate-sbom@<sha>
+         - uses: mongodb-labs/abx-release-tools/actions/sbom@<sha>
+         - uses: mongodb-labs/abx-release-tools/actions/gpg-sign@<sha>
+           with:
+             filenames: dist/*
+         - uses: mongodb-labs/abx-release-tools/actions/authorized-pub@<sha>
+           with:
+             product_name: <product>
+             release_version: ${{ env.VERSION }}
+             filenames: |
+               dist/*
+               ${{ env.RELEASE_ASSETS }}/*.sig
+               ${{ env.RELEASE_ASSETS }}/cyclonedx.sbom.json
+             token: ${{ github.token }}
+         - uses: mongodb-labs/abx-release-tools/actions/upload-s3-assets@<sha>
+           with:
+             product_name: <product>
+             version: ${{ env.VERSION }}
+         - uses: mongodb-labs/abx-release-tools/actions/python/publish@<sha>
+           with:
+             dist_path: dist/
+         - name: Create the GitHub Release
+           env:
+             GH_TOKEN: ${{ github.token }}
+           run: |
+             gh release create "$GITHUB_REF_NAME" --verify-tag --notes "Release $GITHUB_REF_NAME"
+             gh release upload "$GITHUB_REF_NAME" --clobber \
+               dist/* "$RELEASE_ASSETS"/*.sig "$RELEASE_ASSETS"/cyclonedx.sbom.json
