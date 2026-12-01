@@ -21,50 +21,62 @@ Complete the onboarding steps on this page to prepare a new repository to use
 the GitHub Actions in `abx-release-tools
 <https://github.com/mongodb-labs/abx-release-tools>`_.
 
-Kondukto: Create a project
---------------------------
+GitHub Settings: create the release environment
+-----------------------------------------------
 
-If the repository is in the ``mongodb`` org, file an `RNDSEC request
-<https://jira.mongodb.org/projects/RNDSEC>`_ to onboard it to
-Kondukto. Use the summary ``Onboard GitHub Repository to Kondukto -
-<org>/<repo>`` and assign it to ``R&D Security``. The Kondukto project
-name is ``<org>_<repo>``, for example
-``mongodb-labs_abx-release-tools``. A token alone is not enough: the
-repository must exist on the Kondukto side for the SBOM upload to land.
+A repo admin creates it under Settings → Environments. Name it
+``release``. The name must match the ``sub`` claim in the trust policy
+below; under any other name the role cannot be assumed.
 
-AWS: Create an S3 bucket
-------------------------
+Add the team as required reviewers. The environment gate is what makes
+a release a deliberate act: the job pauses until a reviewer approves
+it, and only then is the AWS role assumable.
 
-.. important::
+Environment secrets:
 
-   ABX does not have its own AWS account yet. Until it does, releases
-   use the drivers AWS account. Track the request in
-   `ABX-24 <https://jira.mongodb.org/browse/ABX-24>`_.
+.. list-table::
+   :header-rows: 1
 
-Create a private bucket in the ABX AWS account, in the same region as
-the secret and the role (``us-east-1``). Block public access and turn on
-default encryption.
+   * - Secret
+     - Value
+   * - ``AWS_ROLE_ARN``
+     - ARN of the release role.
+   * - ``AWS_SECRET_ID``
+     - Name of the team release secret.
 
-The `upload-s3-assets
-<https://github.com/mongodb-labs/abx-release-tools/blob/main/actions/upload-s3-assets/action.yml>`_
-action writes the authorized-publication report and the SBOM to the
-bucket. ``setup`` reads the bucket name from the ``release-assets-bucket``
-key of the AWS secret and exports it as ``AWS_BUCKET``.
+Environment variables:
 
-The action writes each file under a product and version prefix, for
-example:
+.. list-table::
+   :header-rows: 1
 
-.. code-block:: text
+   * - Variable
+     - Value
+   * - ``AWS_REGION_NAME``
+     - ``us-east-1``
 
-   s3://abx-release-assets/strands-mongodb/1.0.0/authorized-publication.txt
-   s3://abx-release-assets/strands-mongodb/1.0.0/cyclonedx.sbom.json
+The ``setup`` action reads these; see :doc:`setup`.
 
-The bucket ARN is ``arn:aws:s3:::abx-release-assets``, and the objects
-are under ``arn:aws:s3:::abx-release-assets/*``. The role needs write
-access to the object ARN; the policy is below.
+.. _protect-branches-and-tags:
 
-AWS setup
----------
+GitHub Settings: protect the branches and tags
+----------------------------------------------
+
+Under Settings → Rules → Rulesets, create or modify a branch ruleset and
+a tag ruleset. The SSDLC requires signed commits and protected
+branches and tags. The ruleset contents are in the ABX release how-to
+guides.
+
+.. note::
+
+   The release tag is a human action. A person signs the tag with SSH
+   and pushes it, and the tag push triggers the release workflow. The
+   workflow never pushes a commit or a tag, so it needs no release bot,
+   no GitHub App id or private key, and no ruleset bypass actor. CI
+   uses ``GITHUB_TOKEN`` only to create the GitHub Release and to read
+   the releaser's name. ``strands-mongodb`` works this way.
+
+AWS: Create the secret and role
+-------------------------------
 
 The release infrastructure lives in the ABX AWS account: the secret
 and the role below.
@@ -148,63 +160,51 @@ name ``release``.
 
 The environment name in the subject must be ``release``.
 
-GitHub Settings: create the release environment
------------------------------------------------
+AWS: Create an S3 bucket
+------------------------
 
-A repo admin creates it under Settings → Environments. Name it
-``release``. The name must match the ``sub`` claim in the trust policy
-above; under any other name the role cannot be assumed.
+.. important::
 
-Add the team as required reviewers. The environment gate is what makes
-a release a deliberate act: the job pauses until a reviewer approves
-it, and only then is the AWS role assumable.
+   ABX does not have its own AWS account yet. Until it does, releases
+   use the drivers AWS account. Track the request in
+   `ABX-24 <https://jira.mongodb.org/browse/ABX-24>`_.
 
-Environment secrets:
+Create a private bucket in the ABX AWS account, in the same region as
+the secret and the role (``us-east-1``). Block public access and turn on
+default encryption.
 
-.. list-table::
-   :header-rows: 1
+The `upload-s3-assets
+<https://github.com/mongodb-labs/abx-release-tools/blob/main/actions/upload-s3-assets/action.yml>`_
+action writes the authorized-publication report and the SBOM to the
+bucket. ``setup`` reads the bucket name from the ``release-assets-bucket``
+key of the AWS secret and exports it as ``AWS_BUCKET``.
 
-   * - Secret
-     - Value
-   * - ``AWS_ROLE_ARN``
-     - ARN of the release role.
-   * - ``AWS_SECRET_ID``
-     - Name of the team release secret.
+The action writes each file under a product and version prefix, for
+example:
 
-Environment variables:
+.. code-block:: text
 
-.. list-table::
-   :header-rows: 1
+   s3://abx-release-assets/strands-mongodb/1.0.0/authorized-publication.txt
+   s3://abx-release-assets/strands-mongodb/1.0.0/cyclonedx.sbom.json
 
-   * - Variable
-     - Value
-   * - ``AWS_REGION_NAME``
-     - ``us-east-1``
+The bucket ARN is ``arn:aws:s3:::abx-release-assets``, and the objects
+are under ``arn:aws:s3:::abx-release-assets/*``. The role needs write
+access to the object ARN; the policy is above.
 
-The ``setup`` action reads these; see :doc:`setup`.
+Kondukto: Create a project
+--------------------------
 
-.. _protect-branches-and-tags:
-
-GitHub Settings: protect the branches and tags
-----------------------------------------------
-
-Under Settings → Rules → Rulesets, create or modify a branch ruleset and
-a tag ruleset. The SSDLC requires signed commits and protected
-branches and tags. The ruleset contents are in the ABX release how-to
-guides.
-
-.. note::
-
-   The release tag is a human action. A person signs the tag with SSH
-   and pushes it, and the tag push triggers the release workflow. The
-   workflow never pushes a commit or a tag, so it needs no release bot,
-   no GitHub App id or private key, and no ruleset bypass actor. CI
-   uses ``GITHUB_TOKEN`` only to create the GitHub Release and to read
-   the releaser's name. ``strands-mongodb`` works this way.
+If the repository is in the ``mongodb`` org, file an `RNDSEC request
+<https://jira.mongodb.org/projects/RNDSEC>`_ to onboard it to
+Kondukto. Use the summary ``Onboard GitHub Repository to Kondukto -
+<org>/<repo>`` and assign it to ``R&D Security``. The Kondukto project
+name is ``<org>_<repo>``, for example
+``mongodb-labs_abx-release-tools``. A token alone is not enough: the
+repository must exist on the Kondukto side for the SBOM upload to land.
 
 GitHub Actions: Add the workflows
 ---------------------------------
 
-Last, add workflows that call the actions in this repository, pinned
-to a commit SHA. ``setup`` runs first; the rest follow in the order
-the release needs them.
+Next, add the workflows that call the actions in this repository, pinned
+to a commit SHA. :doc:`setup <setup>` runs first; the rest follow in
+the order the release needs them.
