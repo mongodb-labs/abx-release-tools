@@ -18,8 +18,9 @@ commits, and a MongoDB email address.
 Onboard the repository to Kondukto
 ----------------------------------
 
-If the repository is in the ``mongodb`` org, file a DevProd ticket to
-onboard it to Kondukto. A token alone is not enough: the repository
+If the repository is in the ``mongodb`` org, file a `DevProd ticket
+<https://jira.mongodb.org/projects/DEVPROD>`_ to onboard it to
+Kondukto. A token alone is not enough: the repository
 must exist on the Kondukto side for the SBOM upload to land.
 
 GitHub Settings: create the release environment
