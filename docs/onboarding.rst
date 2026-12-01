@@ -65,6 +65,15 @@ a tag ruleset. The SSDLC requires signed commits and protected
 branches and tags. The ruleset contents are in the ABX release how-to
 guides.
 
+.. note::
+
+   The release tag is a human action. A person signs the tag with SSH
+   and pushes it, and the tag push triggers the release workflow. The
+   workflow never pushes a commit or a tag, so it needs no release bot,
+   no GitHub App id or private key, and no ruleset bypass actor. CI
+   uses ``GITHUB_TOKEN`` only to create the GitHub Release and to read
+   the releaser's name. ``strands-mongodb`` works this way.
+
 Add the workflows
 -----------------
 

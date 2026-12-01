@@ -41,38 +41,6 @@ Inputs
 Pass a glob, never a package's file names. A rename or version bump
 then never means editing the workflow.
 
-GitHub Actions: ``git-sign``
-----------------------------
-
-Runs arbitrary git commands in the same Garasign container, with the
-GPG keys loaded. Use it to sign release tags.
-
-Usage
------
-
-.. code-block:: yaml
-
-   - uses: mongodb-labs/abx-release-tools/actions/git-sign@<sha>
-     with:
-       command: git tag -s -m "Release 1.0.0" v1.0.0
-
-Inputs
-------
-
-.. list-table::
-   :header-rows: 1
-
-   * - Input
-     - Required
-     - Description
-   * - ``command``
-     - yes
-     - Git command run inside the container.
-   * - ``ecr_registry``, ``ecr_repository``
-     - no
-     - Garasign container location. Default
-       ``release-infrastructure/garasign-git`` in the DevProd registry.
-
 Evergreen: ``evergreen/sign_artifacts.yml``
 -------------------------------------------
 

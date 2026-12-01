@@ -46,7 +46,6 @@ file when the repo moves or renames.
 uses: mongodb-labs/abx-release-tools/actions/setup@main
 uses: mongodb-labs/abx-release-tools/actions/sbom@main
 uses: mongodb-labs/abx-release-tools/actions/gpg-sign@main
-uses: mongodb-labs/abx-release-tools/actions/git-sign@main
 uses: mongodb-labs/abx-release-tools/actions/authorized-pub@main
 uses: mongodb-labs/abx-release-tools/actions/upload-s3-assets@main
 uses: mongodb-labs/abx-release-tools/actions/python/generate-sbom@main
@@ -59,7 +58,7 @@ The `python/publish` action needs `permissions: id-token: write` on the
 publish job. PyPI trusted publishing exchanges the GitHub OIDC token for the
 upload; without the permission the publish step fails.
 
-The `sbom`, `gpg-sign`, `git-sign`, `authorized-pub`, and `upload-s3-assets`
+The `sbom`, `gpg-sign`, `authorized-pub`, and `upload-s3-assets`
 actions expect the environment set up by the `setup` action (`RELEASE_ASSETS`,
 `S3_ASSETS`, `GARASIGN_ENVFILE`, `KONDUKTO_ENVFILE`, `AWS_BUCKET`). Run
 `setup` first.
@@ -96,8 +95,7 @@ workflow
 ([release-python.yml](https://github.com/mongodb/mongo-python-driver/blob/main/.github/workflows/release-python.yml)),
 which pins the same commit the actions were extracted from: `setup` and
 `gpg-sign` in the post-publish chain, `authorized-pub` and `sbom` through
-`full-report`, `upload-s3-assets` in post-publish, and `git-sign` through
-pre-publish's `tag-version`. The hardening above means the bytes this repo
+`full-report`, and `upload-s3-assets` in post-publish. The hardening above means the bytes this repo
 ships are ahead of upstream; the upstream fixes are tracked in
 [PYTHON-6234](https://jira.mongodb.org/browse/PYTHON-6234).
 
@@ -164,9 +162,7 @@ supplies:
   `authorized-pub` and `upload-s3-assets`. In `authorized-pub`, a GitHub token
   was among them. `${{ }}` is substituted before bash parses the script, so
   an input arrives as syntax rather than as a value. Inputs now arrive through
-  `env:`. `git-sign` still interpolates its `command`, because running an
-  arbitrary git command is what it is for; callers must not pass it untrusted
-  input.
+  `env:`.
 - **A pattern matching nothing was not an error.** Every action that takes
   `filenames` now fails on one. An upload or signing step that quietly handles
   zero files and exits 0 is the failure these steps exist to catch.
@@ -175,7 +171,7 @@ supplies:
   second pass then looked for a signature the first pass had already moved, so
   a correct release failed reporting that no signature was produced, which is
   the message that is supposed to mean the container produced nothing.
-- **`sbom` and `git-sign` left expansions unquoted**, including
+- **`sbom` left expansions unquoted**, including
   `--sbom-in /repo/${SBOM_IN_PATH}`, which a caller supplies. A path containing
   a space asked silkbomb for two files; one containing a `*` asked it for
   whatever matched in the working directory.
@@ -239,9 +235,11 @@ by it. A real release is still the first test of those.
 The drivers-github-tools release pipeline around `python/post-publish`
 (`full-report`, `bump-version`, `tag-version`, `compliance-report`) is not
 extracted. ABX repos do not use the Evergreen +
-S3 release pipeline those actions assume. ABX repos never use
-drivers-github-tools directly: when a repo needs one of those actions, extract
-it from drivers-github-tools into this repo first, then use it from here.
+S3 release pipeline those actions assume. `git-sign` is not shipped: no ABX
+repo signs release tags in CI. A person signs the tag with SSH and pushes it,
+which triggers the release workflow. ABX repos never use drivers-github-tools
+directly: when a repo needs one of those actions, extract it from
+drivers-github-tools into this repo first, then use it from here.
 
 ## Maintenance rules
 
