@@ -88,6 +88,8 @@ the release needs them. For example:
    on:
      push:
        tags:
+         # Prefix the tag if the repo versions more than one package,
+         # for example python-v*.
          - 'v*'
 
    permissions:
@@ -107,6 +109,7 @@ the release needs them. For example:
          - uses: actions/setup-python@<sha>
            with:
              python-version: '3.12'
+         # Strip the tag prefix. Change it with the pattern above.
          - name: Set the version from the tag
            run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
          - name: Build
