@@ -10,7 +10,7 @@ needs, plus the setup action that precedes them:
 - :doc:`Dependency scanning with SilkBomb <scanning>`
 - :doc:`Artifact signing with Garasign <signing>`
 - :doc:`Artifact tracing with the authorized-publication report <tracing>`
-- :doc:`Trusted publishing to PyPI <publishing>`
+- :doc:`Python publishing <publishing>`
 
 .. toctree::
    :hidden:
@@ -20,10 +20,14 @@ needs, plus the setup action that precedes them:
    Dependency scanning with SilkBomb <scanning>
    Artifact signing with Garasign <signing>
    Artifact tracing: the authorized-publication report <tracing>
-   Trusted publishing to PyPI <publishing>
+   Python publishing <publishing>
 
-All four steps run on GitHub Actions. Publishing must run there,
-because PyPI trusted publishing needs a GitHub OIDC token.
+All four steps run on GitHub Actions.
+
+.. note::
+
+   Publishing must run on GitHub Actions. Trusted publishing uses a
+   GitHub OIDC token for PyPI and npm.
 
 The input SBOM is built with ``scripts/generate-sbom.sh``. See
 :doc:`scanning`.

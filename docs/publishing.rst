@@ -1,5 +1,5 @@
-PyPI publishing
-===============
+Python publishing
+=================
 
 GitHub Actions: ``python/publish``
 ----------------------------------

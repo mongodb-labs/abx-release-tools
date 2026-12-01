@@ -11,7 +11,7 @@ POC. Covers the four steps of an ABX release; the
 - [Dependency scanning with SilkBomb](docs/scanning.rst)
 - [Artifact signing with Garasign](docs/signing.rst)
 - [Artifact tracing: the authorized-publication report](docs/tracing.rst)
-- [Trusted publishing to PyPI](docs/publishing.rst)
+- [Python publishing](docs/publishing.rst)
 
 ## Documentation
 
