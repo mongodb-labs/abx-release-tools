@@ -60,7 +60,7 @@ https://docs.google.com/document/d/1rhYkWgbasperhG_9m5enMLamVkM0Nm5E7XuZ9lixxLI/
 Sign the release tag
 --------------------
 
-The DBX policy requires signed release tags. A person signs the tag
+The ABX release guide requires signed release tags. A person signs the tag
 with SSH and pushes it, and the tag push triggers the release workflow.
 See :doc:`onboarding` for the credential implications. The tag ruleset
 is in the ABX release how-to guides.
