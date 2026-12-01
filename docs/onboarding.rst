@@ -15,12 +15,8 @@ tracing, and trusted publishing for PyPI. ABX repositories must also
 have protected branches and tags, required review and checks, signed
 commits, and a MongoDB email address.
 
-Request repository access
--------------------------
-
-Raise a ZenDesk IT ticket to give ``mongodb-dbx-release-bot`` access
-to the repository. The request must come from a repository owner, so
-send it from an owner's account rather than forwarding it.
+Onboard the repository to Kondukto
+----------------------------------
 
 If the repository is in the ``mongodb`` org, file a DevProd ticket to
 onboard it to Kondukto. A token alone is not enough: the repository
@@ -44,8 +40,6 @@ Environment secrets:
 
    * - Secret
      - Value
-   * - ``APP_PRIVATE_KEY``
-     - GitHub App private key, from the release bot AWS secret.
    * - ``AWS_ROLE_ARN``
      - ARN of the release role.
    * - ``AWS_SECRET_ID``
@@ -58,25 +52,18 @@ Environment variables:
 
    * - Variable
      - Value
-   * - ``APP_ID``
-     - GitHub App id, from the release bot AWS secret.
    * - ``AWS_REGION_NAME``
      - ``us-east-1``
 
-The ``setup`` action reads the last three; see :doc:`setup`. The app
-id and private key mint the bot token that pushes the release commit
-and tag.
+The ``setup`` action reads these; see :doc:`setup`.
 
 Protect the branches and tags
 -----------------------------
 
 Under Settings, Rules, Rulesets, create or modify a branch ruleset and
-a tag ruleset. Add the bot to the bypass list in each. The release job
-pushes a version bump and a signed tag, and the rulesets block both
-unless the bot can bypass them.
-
-The SSDLC requires signed commits and protected branches and tags.
-The ruleset contents are in the ABX release how-to guides.
+a tag ruleset. The SSDLC requires signed commits and protected
+branches and tags. The ruleset contents are in the ABX release how-to
+guides.
 
 Add the workflows
 -----------------
