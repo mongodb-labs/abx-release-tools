@@ -225,13 +225,16 @@ the order the release needs them.
    .github/workflows/
    └── release-python.yml
        ├── build
-       │   └── python/generate-sbom
        ├── sign
        │   ├── setup
-       │   ├── sbom
        │   └── gpg-sign
        ├── publish
        │   └── python/publish
+       ├── github-release
+       ├── scan
+       │   ├── setup
+       │   ├── python/generate-sbom
+       │   └── sbom
        └── trace
            ├── setup
            ├── authorized-pub

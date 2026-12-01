@@ -13,4 +13,5 @@ version = f"({build_hash})"
 extensions = []
 
 html_theme = "furo"
+html_static_path = ["_static"]
 html_title = f"abx-release-tools {version}"
