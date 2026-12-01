@@ -8,29 +8,152 @@ and deploy, and operate and monitor. It aligns with `NIST SSDF <https://csrc.nis
 `BSIMM <https://www.bsimm.com/>`_, and
 `CISA secure-by-design <https://www.cisa.gov/securebydesign>`_.
 
-ABX releases meet the SSDLC release phase requirements with the
-tooling in this repository: :doc:`SilkBomb <scanning>` for the SBOM,
-:doc:`Garasign <signing>` for signatures, the
+ABX releases can meet the SSDLC release phase requirements by using
+the GitHub Actions in this repository: :doc:`SilkBomb <scanning>` for
+the SBOM, :doc:`Garasign <signing>` for signatures, the
 :doc:`authorized-publication report <tracing>` for tracing, and
 :doc:`trusted publishing <publishing>` for PyPI. ABX repositories must
 also have :ref:`protected branches and tags <protect-branches-and-tags>`,
 required review and checks, signed commits, and a MongoDB email
 address.
 
-Onboard the repository to Kondukto
-----------------------------------
+Complete the onboarding steps on this page to prepare a new repository to use
+the GitHub Actions in `abx-release-tools
+<https://github.com/mongodb-labs/abx-release-tools>`_.
 
-If the repository is in the ``mongodb`` org, file a `DevProd ticket
-<https://jira.mongodb.org/projects/DEVPROD>`_ to onboard it to
-Kondukto. A token alone is not enough: the repository
-must exist on the Kondukto side for the SBOM upload to land.
+Kondukto: Create a project
+--------------------------
+
+If the repository is in the ``mongodb`` org, file an `RNDSEC request
+<https://jira.mongodb.org/projects/RNDSEC>`_ to onboard it to
+Kondukto. Use the summary ``Onboard GitHub Repository to Kondukto -
+<org>/<repo>`` and assign it to ``R&D Security``. The Kondukto project
+name is ``<org>_<repo>``, for example
+``mongodb-labs_abx-release-tools``. A token alone is not enough: the
+repository must exist on the Kondukto side for the SBOM upload to land.
+
+AWS: Create an S3 bucket
+------------------------
+
+.. important::
+
+   ABX does not have its own AWS account yet. Until it does, releases
+   use the drivers AWS account. Track the request in
+   `ABX-24 <https://jira.mongodb.org/browse/ABX-24>`_.
+
+Create a private bucket in the ABX AWS account, in the same region as
+the secret and the role (``us-east-1``). Block public access and turn on
+default encryption.
+
+The `upload-s3-assets
+<https://github.com/mongodb-labs/abx-release-tools/blob/main/actions/upload-s3-assets/action.yml>`_
+action writes the authorized-publication report and the SBOM to the
+bucket. ``setup`` reads the bucket name from the ``release-assets-bucket``
+key of the AWS secret and exports it as ``AWS_BUCKET``.
+
+The action writes each file under a product and version prefix, for
+example:
+
+.. code-block:: text
+
+   s3://abx-release-assets/strands-mongodb/1.0.0/authorized-publication.txt
+   s3://abx-release-assets/strands-mongodb/1.0.0/cyclonedx.sbom.json
+
+The bucket ARN is ``arn:aws:s3:::abx-release-assets``, and the objects
+are under ``arn:aws:s3:::abx-release-assets/*``. The role needs write
+access to the object ARN; the policy is below.
+
+AWS setup
+---------
+
+The release infrastructure lives in the ABX AWS account: the secret
+and the role below.
+
+Create the secret and the role before the first release.
+
+IAM policy
+~~~~~~~~~~
+
+The role needs a policy that reads the secret and writes the bucket.
+Replace the bucket name, region, account ID, and secret ARN with your
+values.
+
+.. code-block:: json
+
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": [
+           "s3:PutObject",
+           "s3:PutObjectAcl",
+           "s3:GetObjectAcl"
+         ],
+         "Resource": "arn:aws:s3:::abx-release-assets/*"
+       },
+       {
+         "Effect": "Allow",
+         "Action": [
+           "s3:ListBucket",
+           "s3:GetBucketLocation"
+         ],
+         "Resource": "arn:aws:s3:::abx-release-assets"
+       },
+       {
+         "Effect": "Allow",
+         "Action": "secretsmanager:ListSecrets",
+         "Resource": "*"
+       },
+       {
+         "Effect": "Allow",
+         "Action": [
+           "secretsmanager:DescribeSecret",
+           "secretsmanager:GetSecretValue"
+         ],
+         "Resource": "arn:aws:secretsmanager:us-east-1:123456789012:secret:abx-release/team-abcdef"
+       }
+     ]
+   }
+
+Name the policy, for example ``abx-release-assets``.
+
+IAM role trust policy
+~~~~~~~~~~~~~~~~~~~~~
+
+The role trusts the GitHub OIDC provider for one environment. Replace
+the account ID and repository with your values. Keep the environment
+name ``release``.
+
+.. code-block:: json
+
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Principal": {
+           "Federated": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+         },
+         "Action": "sts:AssumeRoleWithWebIdentity",
+         "Condition": {
+           "StringEquals": {
+             "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+             "token.actions.githubusercontent.com:sub": "repo:<org>/<repo>:environment:release"
+           }
+         }
+       }
+     ]
+   }
+
+The environment name in the subject must be ``release``.
 
 GitHub Settings: create the release environment
 -----------------------------------------------
 
 A repo admin creates it under Settings → Environments. Name it
 ``release``. The name must match the ``sub`` claim in the trust policy
-in :doc:`setup`; under any other name the role cannot be assumed.
+above; under any other name the role cannot be assumed.
 
 Add the team as required reviewers. The environment gate is what makes
 a release a deliberate act: the job pauses until a reviewer approves
@@ -79,8 +202,8 @@ guides.
    uses ``GITHUB_TOKEN`` only to create the GitHub Release and to read
    the releaser's name. ``strands-mongodb`` works this way.
 
-Add the workflows
------------------
+GitHub Actions: Add the workflows
+---------------------------------
 
 Last, add workflows that call the actions in this repository, pinned
 to a commit SHA. ``setup`` runs first; the rest follow in the order
