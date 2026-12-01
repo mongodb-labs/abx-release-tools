@@ -14,11 +14,6 @@ tracing, and trusted publishing for PyPI. ABX repositories must also
 have protected branches and tags, required review and checks, signed
 commits, and a MongoDB email address.
 
-To release a repository, confirm that the team steps are complete.
-Another team member usually does them once per team. Then complete any
-missing repo steps for your repository. A release fails if either set
-is missing.
-
 Team onboarding
 ---------------
 
