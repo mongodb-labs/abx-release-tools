@@ -7,6 +7,12 @@ Run ``setup`` before the
 other actions: every other action except ``python/publish`` reads the
 environment it writes.
 
+Run ``setup`` in every job that uses the other actions. It exports
+variables and writes files under ``RUNNER_TEMP``, and neither crosses a
+job boundary. The AWS credentials are job-scoped. A workflow with
+separate sign, scan, and trace jobs therefore runs ``setup`` once in
+each job.
+
 GitHub Actions: ``setup``
 -------------------------
 
