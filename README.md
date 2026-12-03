@@ -67,47 +67,7 @@ Run it after the onboarding steps. Add `--github` to check the GitHub
 settings, or `--repo <owner>/<repo>` to check a repository without a
 local clone. See [the readiness check docs](docs/cli.rst).
 
-## Provenance
-
-The GitHub Actions were extracted from
-[mongodb-labs/drivers-github-tools](https://github.com/mongodb-labs/drivers-github-tools)
-at commit `99b1cbd729bc83bf7fc74e1b2a97fffad3d65d7b`, then hardened. Each file
-carries a provenance comment listing what diverges and why.
-
-One action is not extracted: `python/generate-sbom`. Upstream has no such
-action, because upstream leaves making the input SBOM to the caller. Its
-file says so.
-
-Action names and outputs are unchanged. Two behaviours changed deliberately:
-`filenames` accepts a newline-separated list, and a pattern that matches
-nothing fails the step (see [the signing docs](docs/signing.rst)). Nothing
-changed silently: the rule stays that semantics track upstream so fixes
-cherry-pick, and where this repo leaves upstream it says so in the file and
-here.
-
-Upstream, these same actions run in production in pymongo's release
-workflow
-([release-python.yml](https://github.com/mongodb/mongo-python-driver/blob/main/.github/workflows/release-python.yml)),
-which pins the same commit the actions were extracted from: `setup` and
-`gpg-sign` in the post-publish chain, `authorized-pub` and `sbom` through
-`full-report`, and `upload-s3-assets` in post-publish. The hardening in
-[CONTRIBUTING.md](CONTRIBUTING.md) means the bytes this repo ships are ahead
-of upstream; the upstream fixes are tracked in
-[PYTHON-6234](https://jira.mongodb.org/browse/PYTHON-6234).
-
-## Non-goals
-
-- The drivers-github-tools release pipeline around `python/post-publish`
-  (`full-report`, `bump-version`, `tag-version`, `compliance-report`) is not
-  extracted. ABX repos do not use the S3 release pipeline those actions
-  assume.
-- `git-sign` is not shipped. No ABX repo signs release tags in CI. A person
-  signs the tag with SSH and pushes it, which triggers the release workflow.
-- ABX repos never use drivers-github-tools directly. When a repo needs one of
-  those actions, extract it from drivers-github-tools into this repo first,
-  then use it from here.
-
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the hardening history, tests,
-and maintenance rules.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for provenance, non-goals, the
+hardening history, tests, and maintenance rules.
