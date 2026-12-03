@@ -69,5 +69,5 @@ local clone. See [the readiness check docs](docs/cli.rst).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for provenance, non-goals, the
-hardening history, tests, and maintenance rules.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for provenance, non-goals, tests,
+and maintenance rules.
