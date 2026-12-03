@@ -12,7 +12,7 @@
     <text x="84" y="88" font-size="10" fill="#b45f06">(your step)</text>
     <rect x="168" y="42" width="128" height="84" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
     <text x="232" y="68" font-size="13" fill="#001e2b">SAST</text>
-    <text x="232" y="88" font-size="10" fill="#1a73e8">CodeQL</text>
+    <text x="232" y="88" font-size="10" fill="#1a73e8">Semgrep / CodeQL</text>
     <rect x="316" y="42" width="128" height="84" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
     <text x="380" y="68" font-size="13" fill="#001e2b">Sign</text>
     <text x="380" y="88" font-size="10" fill="#1a73e8">setup</text>

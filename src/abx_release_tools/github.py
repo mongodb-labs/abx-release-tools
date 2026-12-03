@@ -124,6 +124,7 @@ def check_github(root: Path, slug: str | None = None) -> list[Finding]:
         root, slug, environments, "variable", "variables", variables, "warn", report
     )
     _check_rulesets(root, slug, report)
+    _check_sast(root, slug, report)
     return findings
 
 
@@ -180,6 +181,95 @@ def _check_present(
             report(missing_level, f"{kind} {name} is not defined")
         else:
             report("ok", f"{kind} {name} is defined")
+
+
+def _default_branch(root: Path, slug: str) -> str:
+    result = _gh(
+        [
+            "repo",
+            "view",
+            slug,
+            "--json",
+            "defaultBranchRef",
+            "--jq",
+            ".defaultBranchRef.name",
+        ],
+        root,
+    )
+    if result is None or result.returncode != 0:
+        return "main"
+    return result.stdout.strip() or "main"
+
+
+def _check_runs(root: Path, slug: str, ref: str) -> list[dict] | None:
+    result = _gh(["api", f"repos/{slug}/commits/{ref}/check-runs?per_page=100"], root)
+    if result is None or result.returncode != 0:
+        return None
+    data = _parse(result)
+    if not isinstance(data, dict):
+        return None
+    return data.get("check_runs") or []
+
+
+def _last_merged_pr_head(root: Path, slug: str) -> str | None:
+    result = _gh(
+        [
+            "pr",
+            "list",
+            "--repo",
+            slug,
+            "--state",
+            "merged",
+            "--limit",
+            "1",
+            "--json",
+            "headRefOid",
+            "--jq",
+            ".[0].headRefOid",
+        ],
+        root,
+    )
+    if result is None or result.returncode != 0:
+        return None
+    return result.stdout.strip() or None
+
+
+def _check_sast(root: Path, slug: str, report) -> None:
+    """Look for a central SAST check on the default branch or last merged PR."""
+    branch = _default_branch(root, slug)
+    refs = [(branch, branch)]
+    merged = _last_merged_pr_head(root, slug)
+    if merged:
+        refs.append((merged, "the last merged PR"))
+
+    readable = False
+    for ref, label in refs:
+        runs = _check_runs(root, slug, ref)
+        if runs is None:
+            continue
+        readable = True
+        matches = [
+            run for run in runs if "semgrep" in str(run.get("name") or "").lower()
+        ]
+        if not matches:
+            continue
+        for run in matches:
+            name = run.get("name")
+            conclusion = str(run.get("conclusion") or "").lower()
+            if conclusion in ("success", "neutral", "skipped"):
+                report("ok", f"SAST coverage detected ({name} on {label})")
+            else:
+                report(
+                    "warn",
+                    f"SAST check {name} on {label} is "
+                    f"{conclusion or run.get('status')}",
+                )
+        return
+
+    if readable:
+        report("warn", f"no central SAST check found on {branch} or the last merged PR")
+    else:
+        report("warn", f"cannot read check runs on {branch}; SAST coverage unknown")
 
 
 def _check_rulesets(root: Path, slug: str, report) -> None:

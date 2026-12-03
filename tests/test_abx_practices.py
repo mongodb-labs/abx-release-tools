@@ -81,6 +81,10 @@ def test_missing_practices_are_errors_in_a_release_workflow(tmp_path):
         for finding in findings
     )
     assert any(
+        finding.level == "warn" and "SAST not detected" in finding.message
+        for finding in findings
+    )
+    assert not any(
         finding.level == "error" and "SAST not detected" in finding.message
         for finding in findings
     )
@@ -103,12 +107,35 @@ def test_missing_practices_are_warnings_without_a_release_workflow(tmp_path):
     )
 
 
+def test_semgrep_and_coverity_are_sast(tmp_path):
+    write(
+        tmp_path,
+        "sast.yml",
+        "on: push\njobs:\n  run:\n    steps:\n"
+        "      - uses: semgrep/semgrep-action@v1\n"
+        "      - run: cov-build --dir cov-int make\n",
+    )
+    findings = check_practices(tmp_path)
+    assert "SAST detected" in messages(findings)
+
+
+def test_codeql_is_sast(tmp_path):
+    write(
+        tmp_path,
+        "sast.yml",
+        "on: push\njobs:\n  scan:\n    steps:\n"
+        "      - uses: mongodb-labs/drivers-github-tools/codeql@abc\n",
+    )
+    findings = check_practices(tmp_path)
+    assert "SAST detected" in messages(findings)
+
+
 def test_sast_and_dependency_updates_are_detected(tmp_path):
     write(
         tmp_path,
         "codeql.yml",
         "on: push\njobs:\n  analyze:\n    steps:\n"
-        "      - uses: github/codeql-action/analyze@v4\n",
+        "      - uses: semgrep/semgrep-action@v1\n",
     )
     (tmp_path / ".github" / "dependabot.yml").write_text("version: 2\n")
     findings = check_practices(tmp_path)

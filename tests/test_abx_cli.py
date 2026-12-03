@@ -39,8 +39,8 @@ def test_check_reports_ready(tmp_path):
     write(
         tmp_path,
         "on: push\njobs:\n  analyze:\n    steps:\n"
-        "      - uses: github/codeql-action/analyze@v4\n",
-        "codeql.yml",
+        "      - uses: semgrep/semgrep-action@v1\n",
+        "sast.yml",
     )
     result = runner.invoke(app, ["check", str(tmp_path)])
     assert result.exit_code == 0, result.output
