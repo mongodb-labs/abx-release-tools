@@ -17,6 +17,11 @@ also have :ref:`protected branches and tags <protect-branches-and-tags>`,
 required review and checks, signed commits, and a MongoDB email
 address.
 
+These steps cover the release phase and the SBOM and SCA evidence it
+needs. They do not cover the whole SSDLC. Classification, threat modeling,
+SAST, secrets scanning, DAST, and vulnerability SLAs come from other
+MongoDB systems. See the SSDLC program documentation.
+
 Complete the onboarding steps on this page to prepare a new repository to use
 the GitHub Actions in `abx-release-tools
 <https://github.com/mongodb-labs/abx-release-tools>`_.
