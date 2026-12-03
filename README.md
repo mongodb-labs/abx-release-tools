@@ -95,16 +95,17 @@ which pins the same commit the actions were extracted from: `setup` and
 of upstream; the upstream fixes are tracked in
 [PYTHON-6234](https://jira.mongodb.org/browse/PYTHON-6234).
 
-## Out of scope (deliberately)
+## Non-goals
 
-The drivers-github-tools release pipeline around `python/post-publish`
-(`full-report`, `bump-version`, `tag-version`, `compliance-report`) is not
-extracted. ABX repos do not use the S3 release pipeline those actions
-assume. `git-sign` is not shipped: no ABX
-repo signs release tags in CI. A person signs the tag with SSH and pushes it,
-which triggers the release workflow. ABX repos never use drivers-github-tools
-directly: when a repo needs one of those actions, extract it from
-drivers-github-tools into this repo first, then use it from here.
+- The drivers-github-tools release pipeline around `python/post-publish`
+  (`full-report`, `bump-version`, `tag-version`, `compliance-report`) is not
+  extracted. ABX repos do not use the S3 release pipeline those actions
+  assume.
+- `git-sign` is not shipped. No ABX repo signs release tags in CI. A person
+  signs the tag with SSH and pushes it, which triggers the release workflow.
+- ABX repos never use drivers-github-tools directly. When a repo needs one of
+  those actions, extract it from drivers-github-tools into this repo first,
+  then use it from here.
 
 ## Contributing
 
