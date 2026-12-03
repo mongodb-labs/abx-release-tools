@@ -56,12 +56,13 @@ After the onboarding steps, check the repository with:
 ```
 uvx --from git+https://github.com/mongodb-labs/abx-release-tools abx-release check
 uvx --from git+https://github.com/mongodb-labs/abx-release-tools abx-release check --github
+uvx --from git+https://github.com/mongodb-labs/abx-release-tools abx-release check --repo mongodb/strands-mongodb
 ```
 
 The check reads the workflows and reports missing pins, wrong action
 order, missing `id-token: write`, and missing `setup` inputs. Add
 `--github` to check the environment, secrets, and rulesets with `gh`.
-Pass `--repo owner/repo` to check a repository without a local clone.
+Pass `--repo <owner>/<repo>` to check a repository without a local clone.
 See [the readiness check docs](docs/cli.rst).
 
 The `python/publish` and `npm/publish` actions need
