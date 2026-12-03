@@ -25,7 +25,6 @@ _ABX_USES_RE = re.compile(
     rf"^{re.escape(ABX_REPO)}/actions/(?P<path>[\w./-]+)@(?P<ref>\S+)$"
 )
 _SHA_RE = re.compile(r"^[0-9a-f]{40}$")
-_RELEASE_FILE_RE = re.compile(r"release|publish", re.IGNORECASE)
 _EXPR_REF_RE = re.compile(
     r"\$\{\{\s*(?P<kind>secrets|vars)\.(?P<name>[A-Za-z0-9_]+)\s*\}\}"
 )
@@ -198,9 +197,9 @@ def check_repository(root: Path) -> Report:
     if not any_abx:
         report.findings.append(
             Finding(
-                "error",
+                "warn",
                 ".github/workflows",
-                f"no workflow uses {ABX_REPO}/actions; complete the onboarding guide",
+                f"no workflow uses {ABX_REPO}/actions; checking for equivalent practices",
             )
         )
     return report
@@ -226,14 +225,6 @@ def _check_workflow(path: Path, report: Report) -> bool:
             uses.extend(_abx_uses(str(job_name), job))
 
     if not uses:
-        if _RELEASE_FILE_RE.search(name):
-            report.findings.append(
-                Finding(
-                    "warn",
-                    name,
-                    f"release-like workflow does not use {ABX_REPO}/actions",
-                )
-            )
         return False
 
     report.workflows.append(name)

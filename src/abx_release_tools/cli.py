@@ -17,6 +17,7 @@ from abx_release_tools.checks import (
     describe_repository,
 )
 from abx_release_tools.github import check_github
+from abx_release_tools.practices import check_practices
 from abx_release_tools.remote import target
 
 app = typer.Typer(
@@ -58,6 +59,7 @@ def check(
     try:
         with target(repo, path) as (root, slug):
             report = check_repository(root)
+            report.findings.extend(check_practices(root))
             if github:
                 report.findings.extend(check_github(root, slug))
             label = slug or str(root)

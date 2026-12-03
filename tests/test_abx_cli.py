@@ -22,7 +22,9 @@ jobs:
           aws_role_arn: ${{{{ secrets.AWS_ROLE_ARN }}}}
           aws_region_name: ${{{{ vars.AWS_REGION_NAME }}}}
           aws_secret_id: ${{{{ secrets.AWS_SECRET_ID }}}}
+      - uses: {USES}/python/generate-sbom@{SHA}
       - uses: {USES}/sbom@{SHA}
+      - uses: {USES}/gpg-sign@{SHA}
 """
 
 
@@ -40,7 +42,17 @@ def test_check_reports_ready(tmp_path):
 
 
 def test_check_fails_with_errors(tmp_path):
-    write(tmp_path, "on: push\njobs:\n  test:\n    steps:\n      - run: echo hi\n")
+    write(
+        tmp_path,
+        """
+on: release
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: pypa/gh-action-pypi-publish@release/v1
+""",
+    )
     result = runner.invoke(app, ["check", str(tmp_path)])
     assert result.exit_code == 1
     assert "error(s)" in result.output
