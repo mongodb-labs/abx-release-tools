@@ -64,7 +64,13 @@ _PRACTICES = (
     ),
 )
 
-_SAST = (r"github/codeql-action",)
+_SAST = (
+    r"(?i)\bsemgrep\b",
+    r"(?i)\bcoverity\b",
+    r"drivers-github-tools/codeql",
+    r"github/codeql-action",
+)
+SAST_WORKFLOW_MISSING = "SAST not detected in the workflows"
 _TRACING = (
     r"abx-release-tools/actions/authorized-pub",
     r"authorized-publication",
@@ -184,7 +190,7 @@ def check_practices(root: Path) -> list[Finding]:
     if sast:
         findings.append(Finding("ok", "practices", f"SAST detected ({sast})"))
     else:
-        findings.append(Finding(level, "practices", "SAST not detected"))
+        findings.append(Finding("warn", "practices", SAST_WORKFLOW_MISSING))
 
     dependabot = (root / ".github" / "dependabot.yml").exists() or (
         root / ".github" / "dependabot.yaml"

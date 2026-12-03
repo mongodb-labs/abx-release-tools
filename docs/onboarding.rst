@@ -218,12 +218,14 @@ name is ``<org>_<repo>``, for example
 ``mongodb-labs_abx-release-tools``. A token alone is not enough: the
 repository must exist on the Kondukto side for the SBOM upload to land.
 
-GitHub Actions: Add CodeQL code scanning
-----------------------------------------
+GitHub Actions: Confirm SAST coverage
+-------------------------------------
 
-The SSDLC requires SAST. Add the CodeQL workflow in :doc:`sast`, then add
-its code-scanning rule to the branch ruleset for ``main`` with **Alerts**
-and **Security alerts** set to **All**.
+The SSDLC requires SAST. Semgrep coverage is usually central. Confirm that
+the ``semgrep-cloud-platform/scan`` check runs on the repository. CodeQL
+through ``drivers-github-tools/codeql`` is also accepted. Ask Product
+Security in ``#ask-product-security`` if the repository has neither. See
+:doc:`sast`.
 
 GitHub Actions: Add the workflows
 ---------------------------------

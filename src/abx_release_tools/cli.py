@@ -17,7 +17,7 @@ from abx_release_tools.checks import (
     describe_repository,
 )
 from abx_release_tools.github import check_github
-from abx_release_tools.practices import check_practices
+from abx_release_tools.practices import SAST_WORKFLOW_MISSING, check_practices
 from abx_release_tools.remote import target
 
 app = typer.Typer(
@@ -61,7 +61,17 @@ def check(
             report = check_repository(root)
             report.findings.extend(check_practices(root))
             if github:
-                report.findings.extend(check_github(root, slug))
+                github_findings = check_github(root, slug)
+                if any(
+                    finding.level == "ok" and "SAST coverage" in finding.message
+                    for finding in github_findings
+                ):
+                    report.findings = [
+                        finding
+                        for finding in report.findings
+                        if finding.message != SAST_WORKFLOW_MISSING
+                    ]
+                report.findings.extend(github_findings)
             label = slug or str(root)
     except (ValueError, RuntimeError) as error:
         _print_error(error)

@@ -36,7 +36,8 @@ Pin the tool to a commit SHA in a script or a CI job:
 
    uvx --from git+https://github.com/mongodb-labs/abx-release-tools@<sha> abx-release check
 
-Add ``--github`` to check the GitHub settings too. It uses the
+Add ``--github`` to check the GitHub settings and the central Semgrep
+check too. It uses the
 environment, secret, and variable names the workflows reference. A
 different name from the onboarding guide is a warning; a referenced name
 that does not exist is an error. If no abx workflow references an
@@ -98,16 +99,17 @@ workflow uses the actions in this repository. It detects:
   OSV-Scanner, Trivy, Snyk, or OWASP dependency-check.
 - Artifact signing or provenance: Garasign, ``gpg-sign``, cosign,
   Sigstore, SLSA, in-toto, or PyPI and npm provenance.
-- SAST: CodeQL.
+- SAST: Semgrep, Coverity, or CodeQL.
 - Dependency updates: a Dependabot configuration.
 - Release tracing: ``authorized-pub`` and ``upload-s3-assets``.
 - Trusted publishing: a PyPI or npm publish step in a job with
   ``permissions: id-token: write`` and no stored token.
 
-A missing SBOM, dependency scan, signing, or SAST step is an error when
-the repository has a release workflow. A missing dependency update or
-tracing practice is a warning. A publish step without ``id-token: write``,
-or with a stored token, is an error.
+A missing SBOM, dependency scan, or signing step is an error when the
+repository has a release workflow. A missing SAST, dependency update, or
+tracing practice is a warning. SAST is a warning because Semgrep coverage
+can be central. A publish step without ``id-token: write``, or with a
+stored token, is an error.
 
 It prints ``ok`` for each check that passes, before the summary. The
 summary counts the passes, warnings, and errors.
