@@ -25,7 +25,6 @@ Read the :doc:`onboarding guide <onboarding>` first.
    :maxdepth: 2
 
    Onboarding <onboarding>
-   SAST <sast>
    Setup action <setup>
    Artifact signing with Garasign <signing>
    Trusted publishing to PyPI <publishing>
@@ -35,3 +34,9 @@ Read the :doc:`onboarding guide <onboarding>` first.
    Repository readiness check <cli>
 
 All steps run on GitHub Actions.
+
+.. toctree::
+   :maxdepth: 2
+   :caption: References
+
+   SAST <sast>
