@@ -61,7 +61,11 @@ def check(
             report = check_repository(root)
             report.findings.extend(check_practices(root))
             if github:
-                github_findings = check_github(root, slug)
+                has_sast = any(
+                    finding.level == "ok" and "SAST detected" in finding.message
+                    for finding in report.findings
+                )
+                github_findings = check_github(root, slug, check_sast=not has_sast)
                 if any(
                     finding.level == "ok" and "SAST coverage" in finding.message
                     for finding in github_findings
