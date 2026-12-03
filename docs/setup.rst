@@ -13,6 +13,10 @@ job boundary. The AWS credentials are job-scoped. A workflow with
 separate sign, scan, and trace jobs therefore runs ``setup`` once in
 each job.
 
+For a dry run without AWS, a step that exports ``RELEASE_ASSETS`` and
+``S3_ASSETS`` to ``GITHUB_ENV`` counts as ``setup`` for the readiness
+check.
+
 GitHub Actions: ``setup``
 -------------------------
 
