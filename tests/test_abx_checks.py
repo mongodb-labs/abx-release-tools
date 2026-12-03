@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from abx_release_tools.checks import check_repository
+from abx_release_tools.checks import check_repository, referenced_credentials
 
 SHA = "a" * 40
 USES = "mongodb-labs/abx-release-tools/actions"
@@ -168,6 +168,28 @@ def test_other_credential_names_are_warnings(tmp_path):
     report = check_repository(tmp_path)
     assert report.errors == [], messages(report)
     assert len(report.warnings) == 4
+
+
+def test_a_self_gated_credential_is_optional(tmp_path):
+    body = f"""
+on: push
+jobs:
+  sbom-publish:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - if: vars.KONDUKTO_SECRET_ID != ''
+        uses: {USES}/setup@{SHA}
+        with:
+          aws_role_arn: ${{{{ secrets.AWS_ROLE_ARN }}}}
+          aws_region_name: ${{{{ vars.AWS_REGION_NAME }}}}
+          aws_secret_id: ${{{{ vars.KONDUKTO_SECRET_ID }}}}
+"""
+    write(tmp_path, "release.yml", body)
+    secrets, variables = referenced_credentials(tmp_path)
+    assert secrets == {"AWS_ROLE_ARN"}
+    assert "AWS_REGION_NAME" in variables
+    assert "KONDUKTO_SECRET_ID" not in variables
 
 
 def test_no_workflow_uses_the_actions(tmp_path):

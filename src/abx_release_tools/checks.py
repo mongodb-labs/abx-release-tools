@@ -29,6 +29,9 @@ _RELEASE_FILE_RE = re.compile(r"release|publish", re.IGNORECASE)
 _EXPR_REF_RE = re.compile(
     r"\$\{\{\s*(?P<kind>secrets|vars)\.(?P<name>[A-Za-z0-9_]+)\s*\}\}"
 )
+_GATE_RE = re.compile(
+    r"\b(?P<kind>secrets|vars)\.(?P<name>[A-Za-z0-9_]+)\s*!=\s*['\"]{2}"
+)
 
 # Every action this repository ships, by the path a caller writes after
 # `abx-release-tools/actions/`.
@@ -416,8 +419,21 @@ def _check_setup_steps(name: str, jobs: dict, report: Report) -> bool | None:
     return ok if seen else None
 
 
+def _gate_names(step: dict) -> set[tuple[str, str]]:
+    """Return the credentials a step uses as its own non-empty gate."""
+    condition = step.get("if")
+    if not isinstance(condition, str):
+        return set()
+    return set(_GATE_RE.findall(condition))
+
+
 def referenced_credentials(root: Path) -> tuple[set[str], set[str]]:
-    """Return the secret and variable names a repository passes to setup."""
+    """Return the secret and variable names a repository passes to setup.
+
+    A name that a step uses only when that same name is set, such as
+    ``if: vars.KONDUKTO_SECRET_ID != ''``, is optional. It is not returned,
+    because the absent name disables the step by design.
+    """
     secrets: set[str] = set()
     variables: set[str] = set()
     for path in workflow_files(root):
@@ -439,8 +455,11 @@ def referenced_credentials(root: Path) -> tuple[set[str], set[str]]:
                 match = _ABX_USES_RE.match(reference.strip())
                 if not match or match.group("path") != "setup":
                     continue
+                gates = _gate_names(step)
                 for value in (step.get("with") or {}).values():
                     for kind, name in _EXPR_REF_RE.findall(str(value)):
+                        if (kind, name) in gates:
+                            continue
                         (secrets if kind == "secrets" else variables).add(name)
     return secrets, variables
 

@@ -41,9 +41,11 @@ environment, secret, and variable names the workflows reference. A
 different name from the onboarding guide is a warning; a referenced name
 that does not exist is an error. If no abx workflow references an
 environment, secret, or variable, the output says the check was skipped,
-so an empty result is not a pass. This needs the ``gh`` command and an
-authenticated session. Some checks need repository admin; without it,
-they report a warning and the rest continue.
+so an empty result is not a pass. A name that a step uses only when that
+same name is set, such as ``if: vars.X != ''``, is optional and is not
+checked. This needs the ``gh`` command and an authenticated session.
+Some checks need repository admin; without it, they report a warning and
+the rest continue.
 
 .. code-block:: console
 
