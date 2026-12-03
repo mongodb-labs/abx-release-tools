@@ -86,6 +86,24 @@ jobs:
     assert "setup must run before sbom" in messages(report)
 
 
+def test_a_step_that_exports_the_environment_counts_as_setup(tmp_path):
+    body = f"""
+on: push
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulate setup
+        run: |
+          echo "RELEASE_ASSETS=$RUNNER_TEMP/release-assets" >> "$GITHUB_ENV"
+          echo "S3_ASSETS=$RUNNER_TEMP/s3-assets" >> "$GITHUB_ENV"
+      - uses: {USES}/sbom@{SHA}
+"""
+    write(tmp_path, "release-dry-run.yml", body)
+    report = check_repository(tmp_path)
+    assert report.errors == [], messages(report)
+
+
 def test_setup_needs_an_environment(tmp_path):
     write(tmp_path, "release.yml", GOOD.replace("    environment: release\n", ""))
     report = check_repository(tmp_path)

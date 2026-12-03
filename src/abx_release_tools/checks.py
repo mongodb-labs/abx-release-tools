@@ -134,6 +134,22 @@ def _abx_uses(job_name: str, job: dict) -> list[ActionUse]:
     return uses
 
 
+_SETUP_ENV_VARS = ("RELEASE_ASSETS", "S3_ASSETS")
+
+
+def _is_simulated_setup(step: dict) -> bool:
+    """Return True when a step exports the release environment itself.
+
+    The dry-run example does this instead of calling the setup action, because
+    it has no AWS access. The step writes the variables the other actions read
+    to ``GITHUB_ENV``, so it counts for the ordering check.
+    """
+    script = step.get("run")
+    if not isinstance(script, str):
+        return False
+    return "GITHUB_ENV" in script and all(name in script for name in _SETUP_ENV_VARS)
+
+
 def _environment_name(job: dict) -> str | None:
     environment = job.get("environment")
     if isinstance(environment, str):
@@ -248,7 +264,13 @@ def _check_jobs(name: str, document: dict, jobs: dict, report: Report) -> None:
         if not uses:
             continue
 
-        setup_indexes = [use.index for use in uses if use.path == "setup"]
+        setup_uses = [use.index for use in uses if use.path == "setup"]
+        simulated = [
+            index
+            for index, step in enumerate(job.get("steps") or [])
+            if _is_simulated_setup(step)
+        ]
+        setup_indexes = setup_uses + simulated
         for use in uses:
             if use.path in NEEDS_SETUP and not any(
                 index < use.index for index in setup_indexes
@@ -261,7 +283,7 @@ def _check_jobs(name: str, document: dict, jobs: dict, report: Report) -> None:
                     )
                 )
 
-        if setup_indexes:
+        if setup_uses:
             environment = _environment_name(job)
             if environment is None:
                 report.findings.append(
