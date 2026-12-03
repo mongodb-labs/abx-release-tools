@@ -10,7 +10,7 @@ author = "ABX"
 build_hash = os.environ.get("READTHEDOCS_GIT_COMMIT_HASH", "dev")[:7]
 version = f"({build_hash})"
 
-extensions = []
+extensions = ["sphinx_copybutton"]
 
 html_theme = "furo"
 html_static_path = ["_static"]
