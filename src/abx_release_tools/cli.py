@@ -1,13 +1,21 @@
-"""The `abx` command line interface."""
+"""The abx-release command line interface."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 import typer
+from rich.console import Console, Group
+from rich.panel import Panel
+from rich.text import Text
 
 from abx_release_tools import __version__
-from abx_release_tools.checks import ABX_REPO, check_repository, describe_repository
+from abx_release_tools.checks import (
+    ABX_REPO,
+    Report,
+    check_repository,
+    describe_repository,
+)
 from abx_release_tools.github import check_github
 from abx_release_tools.remote import target
 
@@ -17,6 +25,8 @@ app = typer.Typer(
     context_settings={"help_option_names": ["-h", "--help"]},
     help="Check a repository for ABX release readiness.",
 )
+
+console = Console(highlight=False)
 
 _PATH = typer.Argument(
     Path("."),
@@ -52,21 +62,61 @@ def check(
                 report.findings.extend(check_github(root, slug))
             label = slug or str(root)
     except (ValueError, RuntimeError) as error:
-        typer.echo(f"error: {error}", err=True)
+        _print_error(error)
         raise typer.Exit(1)
 
-    typer.echo(f"abx-release {__version__}: {label}")
-    typer.echo(f"{len(report.workflows)} workflow(s) use {ABX_REPO}")
+    _print_report(report, label)
+
+
+def _print_error(error: Exception) -> None:
+    console.print(Text.assemble(("error: ", "bold red"), (str(error), "")))
+
+
+def _print_report(report: Report, label: str) -> None:
+    header = Group(
+        Text(label, style="bold"),
+        Text(f"{len(report.workflows)} workflow(s) use {ABX_REPO}", style="dim"),
+    )
+    console.print(
+        Panel(
+            header,
+            title=f"[bold cyan]abx-release {__version__}[/]",
+            border_style="cyan",
+            padding=(0, 1),
+        )
+    )
+
     for finding in report.findings:
-        typer.echo(f"{finding.level}: {finding.file}: {finding.message}")
+        level_style = "bold red" if finding.level == "error" else "bold yellow"
+        console.print(
+            Text.assemble(
+                (finding.level, level_style),
+                ("  ", ""),
+                (finding.file, "bold"),
+                (": ", "dim"),
+                (finding.message, ""),
+            )
+        )
 
     errors = len(report.errors)
     warnings = len(report.warnings)
-    typer.echo()
+    console.print()
     if errors:
-        typer.echo(f"{errors} error(s), {warnings} warning(s)")
+        console.print(
+            Panel(
+                Text(f"{errors} error(s), {warnings} warning(s)", style="bold red"),
+                border_style="red",
+                padding=(0, 1),
+            )
+        )
         raise typer.Exit(1)
-    typer.echo(f"ready: {warnings} warning(s)")
+    console.print(
+        Panel(
+            Text(f"ready: {warnings} warning(s)", style="bold green"),
+            border_style="green",
+            padding=(0, 1),
+        )
+    )
 
 
 @app.command("list")
@@ -83,16 +133,29 @@ def list_workflows(
         with target(repo, path) as (root, _slug):
             summaries = describe_repository(root)
     except (ValueError, RuntimeError) as error:
-        typer.echo(f"error: {error}", err=True)
+        _print_error(error)
         raise typer.Exit(1)
+
     if not summaries:
-        typer.echo(f"no workflow uses {ABX_REPO}/actions")
+        console.print(Text(f"no workflow uses {ABX_REPO}/actions", style="yellow"))
         raise typer.Exit(1)
+
     for summary in summaries:
-        typer.echo(summary["file"])
+        console.print(Text(summary["file"], style="bold cyan"))
         for use in summary["uses"]:
             state = "pinned" if use.pinned else f"UNPINNED ({use.ref})"
-            typer.echo(f"  {use.job}: {use.path} [{state}]")
+            state_style = "green" if use.pinned else "bold red"
+            console.print(
+                Text.assemble(
+                    ("  ", ""),
+                    (use.job, "dim"),
+                    (": ", "dim"),
+                    (use.path, ""),
+                    (" [", "dim"),
+                    (state, state_style),
+                    ("]", "dim"),
+                )
+            )
 
 
 if __name__ == "__main__":
