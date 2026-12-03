@@ -1,5 +1,7 @@
 .pre-commit-cache/
 docs/_build/
+build/
+*.egg-info/
 __pycache__/
 *.py[cod]
 .pytest_cache/
