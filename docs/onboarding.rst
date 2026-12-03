@@ -213,6 +213,13 @@ name is ``<org>_<repo>``, for example
 ``mongodb-labs_abx-release-tools``. A token alone is not enough: the
 repository must exist on the Kondukto side for the SBOM upload to land.
 
+GitHub Actions: Add CodeQL code scanning
+----------------------------------------
+
+The SSDLC requires SAST. Add the CodeQL workflow in :doc:`sast`, then add
+its code-scanning rule to the branch ruleset for ``main`` with **Alerts**
+and **Security alerts** set to **All**.
+
 GitHub Actions: Add the workflows
 ---------------------------------
 

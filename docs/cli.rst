@@ -104,10 +104,10 @@ workflow uses the actions in this repository. It detects:
 - Trusted publishing: a PyPI or npm publish step in a job with
   ``permissions: id-token: write`` and no stored token.
 
-A missing SBOM, dependency scan, or signing step is an error when the
-repository has a release workflow. A missing SAST, dependency update, or
-tracing practice is a warning. A publish step without
-``id-token: write``, or with a stored token, is an error.
+A missing SBOM, dependency scan, signing, or SAST step is an error when
+the repository has a release workflow. A missing dependency update or
+tracing practice is a warning. A publish step without ``id-token: write``,
+or with a stored token, is an error.
 
 It prints ``ok`` for each check that passes, before the summary. The
 summary counts the passes, warnings, and errors.

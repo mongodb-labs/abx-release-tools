@@ -80,6 +80,10 @@ def test_missing_practices_are_errors_in_a_release_workflow(tmp_path):
         finding.level == "error" and "SBOM generation not detected" in finding.message
         for finding in findings
     )
+    assert any(
+        finding.level == "error" and "SAST not detected" in finding.message
+        for finding in findings
+    )
 
 
 def test_missing_practices_are_warnings_without_a_release_workflow(tmp_path):
