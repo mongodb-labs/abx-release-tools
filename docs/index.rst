@@ -14,9 +14,10 @@ tracing run after the release is published.
 
 The release workflow is:
 
-.. image:: _static/release-pipeline.svg
-   :alt: ABX release workflow
-   :align: center
+.. raw:: html
+
+   <img class="only-light" src="_static/release-pipeline.svg" alt="ABX release workflow" style="display: block; max-width: 100%; height: auto; margin: 0 auto;">
+   <img class="only-dark" src="_static/release-pipeline-dark.svg" alt="ABX release workflow" style="display: block; max-width: 100%; height: auto; margin: 0 auto;">
 
 Read the :doc:`onboarding guide <onboarding>` first.
 

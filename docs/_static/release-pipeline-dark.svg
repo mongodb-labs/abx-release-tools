@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="180" viewBox="0 0 920 180" role="img" aria-label="ABX release pipeline">
+  <rect width="920" height="180" fill="#131416"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9ca0a5"/>
+    </marker>
+  </defs>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+    <rect x="20" y="42" width="128" height="84" rx="6" fill="#2e2110" stroke="#e0a04a" stroke-width="1.5"/>
+    <text x="84" y="68" font-size="13" fill="#cfd0d0">Build</text>
+    <text x="84" y="88" font-size="10" fill="#e0a04a">(your step)</text>
+
+    <rect x="168" y="42" width="128" height="84" rx="6" fill="#14263d" stroke="#79aef7" stroke-width="1.5"/>
+    <text x="232" y="68" font-size="13" fill="#cfd0d0">Sign</text>
+    <text x="232" y="88" font-size="10" fill="#79aef7">setup</text>
+    <text x="232" y="101" font-size="10" fill="#79aef7">gpg-sign</text>
+
+    <rect x="316" y="42" width="128" height="84" rx="6" fill="#10261f" stroke="#4dc59a" stroke-width="1.5"/>
+    <text x="380" y="68" font-size="13" fill="#cfd0d0">Publish</text>
+    <text x="380" y="88" font-size="10" fill="#9ca0a5">python/publish</text>
+    <text x="380" y="101" font-size="10" fill="#9ca0a5">or npm/publish</text>
+
+    <rect x="464" y="42" width="128" height="84" rx="6" fill="#10261f" stroke="#4dc59a" stroke-width="1.5"/>
+    <text x="528" y="68" font-size="13" fill="#cfd0d0">GitHub Release</text>
+    <text x="528" y="88" font-size="10" fill="#9ca0a5">gh release</text>
+
+    <rect x="612" y="42" width="128" height="84" rx="6" fill="#14263d" stroke="#79aef7" stroke-width="1.5"/>
+    <text x="676" y="68" font-size="13" fill="#cfd0d0">Scan</text>
+    <text x="676" y="88" font-size="10" fill="#79aef7">setup</text>
+    <text x="676" y="101" font-size="10" fill="#79aef7">generate-sbom</text>
+    <text x="676" y="114" font-size="10" fill="#79aef7">sbom</text>
+
+    <rect x="760" y="42" width="128" height="84" rx="6" fill="#14263d" stroke="#79aef7" stroke-width="1.5"/>
+    <text x="824" y="68" font-size="13" fill="#cfd0d0">Trace</text>
+    <text x="824" y="88" font-size="10" fill="#79aef7">setup</text>
+    <text x="824" y="101" font-size="10" fill="#79aef7">authorized-pub</text>
+    <text x="824" y="114" font-size="10" fill="#79aef7">upload-s3-assets</text>
+  </g>
+
+  <g stroke="#9ca0a5" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="150" y1="84" x2="166" y2="84"/>
+    <line x1="298" y1="84" x2="314" y2="84"/>
+    <line x1="446" y1="84" x2="462" y2="84"/>
+    <line x1="594" y1="84" x2="610" y2="84"/>
+    <line x1="742" y1="84" x2="758" y2="84"/>
+  </g>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#9ca0a5">
+    <rect x="270" y="136" width="16" height="12" rx="2" fill="#2e2110" stroke="#e0a04a" stroke-width="1.5"/>
+    <text x="294" y="146">Your step</text>
+    <rect x="390" y="136" width="16" height="12" rx="2" fill="#14263d" stroke="#79aef7" stroke-width="1.5"/>
+    <text x="414" y="146">SSDLC step</text>
+    <rect x="520" y="136" width="16" height="12" rx="2" fill="#10261f" stroke="#4dc59a" stroke-width="1.5"/>
+    <text x="544" y="146">Release tooling</text>
+  </g>
+
+  <text x="460" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#9ca0a5" text-anchor="middle">Release workflow</text>
+</svg>

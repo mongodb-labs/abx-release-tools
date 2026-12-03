@@ -243,3 +243,20 @@ the order the release needs them.
 A repository that publishes one package needs one release workflow.
 For a complete example, see the `strands-mongodb release workflow
 <https://github.com/mongodb/strands-mongodb/blob/main/.github/workflows/release-python.yml>`_.
+
+.. _onboarding-readiness-check:
+
+Check the repository
+--------------------
+
+After the workflows are in place, run the readiness check from the
+repository root. It reports wiring mistakes before the first release,
+such as an unpinned action, a wrong step order, or a missing
+``id-token: write``.
+
+.. code-block:: console
+
+   uvx --from git+https://github.com/mongodb-labs/abx-release-tools abx-release check
+
+Add ``--github`` to check the environment, secrets, and rulesets. See
+:doc:`the readiness check <cli>`.
