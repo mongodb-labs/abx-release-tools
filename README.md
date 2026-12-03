@@ -5,14 +5,15 @@ Shared release tooling for ABX (AI Builder Experience) integrations:
 `mongodb-developer/claude-agent-sdk-mongodb-session-store`, and new
 integrations that join that list.
 
-POC. Covers the four steps of an ABX release; the
+Covers the three secure-release steps, plus setup and publishing; the
 [documentation](docs/index.rst) has the details:
 
-- [Dependency scanning with SilkBomb](docs/scanning.rst)
+- [Setup action](docs/setup.rst)
 - [Artifact signing with Garasign](docs/signing.rst)
-- [Artifact tracing: the authorized-publication report](docs/tracing.rst)
 - [Publishing Python libraries with Trusted Publishing](docs/publishing.rst)
 - [Publishing npm packages with Trusted Publishing](docs/npm-publishing.rst)
+- [Dependency scanning with SilkBomb](docs/scanning.rst)
+- [Artifact tracing: the authorized-publication report](docs/tracing.rst)
 
 ## Documentation
 
@@ -31,7 +32,7 @@ file when the repo moves or renames.
 - `actions/`: GitHub Actions composite actions, consumed with `uses:`.
 - `scripts/`: shell the actions run. `generate-sbom.sh` is called by the
   `python/generate-sbom` action and by the tests.
-- `src/abx_release_tools/`: the `abx` readiness check. See
+- `src/abx_release_tools/`: the `abx-release` readiness check. See
   [the docs](docs/cli.rst).
 
 ## Usage
@@ -49,44 +50,22 @@ uses: mongodb-labs/abx-release-tools/actions/npm/publish@main
 
 Pin to a commit SHA in real workflows.
 
-## Readiness check
+The actions are documented individually under [docs](docs/index.rst).
+`python/publish` and `npm/publish` need `permissions: id-token: write` on
+the publish job. `sbom`, `gpg-sign`, `authorized-pub`, and
+`upload-s3-assets` need the environment `setup` provides, so run `setup`
+first in the same job. `python/generate-sbom` and `npm/publish` need no
+`setup`.
 
-After the onboarding steps, check the repository with:
+## Readiness check
 
 ```
 uvx --from git+https://github.com/mongodb-labs/abx-release-tools abx-release check
-uvx --from git+https://github.com/mongodb-labs/abx-release-tools abx-release check --github
-uvx --from git+https://github.com/mongodb-labs/abx-release-tools abx-release check --repo mongodb/strands-mongodb
 ```
 
-The check reads the workflows and reports missing pins, wrong action
-order, missing `id-token: write`, and missing `setup` inputs. Add
-`--github` to check the environment, secrets, and rulesets with `gh`.
-Pass `--repo <owner>/<repo>` to check a repository without a local clone.
-See [the readiness check docs](docs/cli.rst).
-
-The `python/publish` and `npm/publish` actions need
-`permissions: id-token: write` on the publish job. Trusted publishing
-exchanges the GitHub OIDC token for a short-lived publish token; without the
-permission the publish step fails. The npm job must run on a GitHub-hosted
-runner with npm CLI 11.5.1 or later and Node 22.14.0 or later.
-
-The `sbom`, `gpg-sign`, `authorized-pub`, and `upload-s3-assets`
-actions expect the environment set up by the `setup` action (`RELEASE_ASSETS`,
-`S3_ASSETS`, `GARASIGN_ENVFILE`, `KONDUKTO_ENVFILE`, `AWS_BUCKET`). Run
-`setup` first.
-
-`python/generate-sbom` needs no `setup`: nothing in it touches AWS. It writes
-the `sbom.json` that `sbom` then reads, so run it before `sbom`. Name the
-project type if the repo keeps its dependencies anywhere but
-`requirements.txt`; see [the scanning docs](docs/scanning.rst).
-
-`npm/publish` needs no `setup`: it publishes to npm with the OIDC token.
-
-To trace a release from GitHub Actions, `authorized-pub` writes
-`authorized-publication.txt` and `upload-s3-assets` puts it in the release S3
-bucket. Run the two actions in that order: there is no `python/post-publish`
-release chain here (see Out of scope).
+Run it after the onboarding steps. Add `--github` to check the GitHub
+settings, or `--repo <owner>/<repo>` to check a repository without a
+local clone. See [the readiness check docs](docs/cli.rst).
 
 ## Provenance
 
@@ -173,26 +152,10 @@ rather than living only here.
 
 ## Input contract
 
-Two behaviours changed. Both are additive for a correct caller and breaking
-for one that was relying on the old silence.
-
-Every action taking `filenames` accepts a **newline-separated** list as well as
-the original space-separated one, and treats the input as newline-separated
-whenever it contains a newline:
-
-```yaml
-filenames: dist/*.whl dist/*.tar.gz      # space-separated, as upstream
-filenames: |                             # newline-separated, one pattern per line
-  dist/*.whl
-  my package.tar.gz
-```
-
-The newline form is the only way to name a file containing a space. A
-space-separated list cannot express one, which is the defect that started this.
-
-**A pattern matching nothing is now an error**, where upstream exited 0. A
-caller relying on a glob that sometimes matches nothing must stop passing it,
-rather than expect the step to shrug.
+Every action that takes `filenames` uses the contract in [the signing
+docs](docs/signing.rst): space- or newline-separated, each may be a glob,
+and a pattern that matches nothing fails the step. The last rule is a
+breaking change for a caller that relied on the old exit 0.
 
 ## Tests
 
