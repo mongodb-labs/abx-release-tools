@@ -31,6 +31,8 @@ file when the repo moves or renames.
 - `actions/`: GitHub Actions composite actions, consumed with `uses:`.
 - `scripts/`: shell the actions run. `generate-sbom.sh` is called by the
   `python/generate-sbom` action and by the tests.
+- `src/abx_release_tools/`: the `abx` readiness check. See
+  [the docs](docs/cli.rst).
 
 ## Usage
 
@@ -46,6 +48,21 @@ uses: mongodb-labs/abx-release-tools/actions/npm/publish@main
 ```
 
 Pin to a commit SHA in real workflows.
+
+## Readiness check
+
+After the onboarding steps, check the repository with:
+
+```
+uvx --from git+https://github.com/mongodb-labs/abx-release-tools abx-release check
+uvx --from git+https://github.com/mongodb-labs/abx-release-tools abx-release check --github
+```
+
+The check reads the workflows and reports missing pins, wrong action
+order, missing `id-token: write`, and missing `setup` inputs. Add
+`--github` to check the environment, secrets, and rulesets with `gh`.
+Pass `--repo owner/repo` to check a repository without a local clone.
+See [the readiness check docs](docs/cli.rst).
 
 The `python/publish` and `npm/publish` actions need
 `permissions: id-token: write` on the publish job. Trusted publishing

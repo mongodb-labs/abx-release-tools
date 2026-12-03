@@ -30,5 +30,6 @@ Read the :doc:`onboarding guide <onboarding>` first.
    Trusted publishing to npm <npm-publishing>
    Dependency scanning with SilkBomb <scanning>
    Artifact tracing: the authorized-publication report <tracing>
+   Repository readiness check <cli>
 
 All steps run on GitHub Actions.
