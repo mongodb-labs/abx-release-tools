@@ -86,13 +86,13 @@ jobs:
     assert "setup must run before sbom" in messages(report)
 
 
-def test_setup_needs_the_release_environment(tmp_path):
+def test_setup_needs_an_environment(tmp_path):
     write(tmp_path, "release.yml", GOOD.replace("    environment: release\n", ""))
     report = check_repository(tmp_path)
-    assert "environment: release" in messages(report)
+    assert "setup needs an environment" in messages(report)
 
 
-def test_another_environment_name_is_an_error(tmp_path):
+def test_another_environment_name_is_a_warning(tmp_path):
     write(
         tmp_path,
         "release.yml",
@@ -101,7 +101,8 @@ def test_another_environment_name_is_an_error(tmp_path):
         ),
     )
     report = check_repository(tmp_path)
-    assert "environment: release" in messages(report)
+    assert report.errors == [], messages(report)
+    assert "uses environment 'release-signing'" in messages(report)
 
 
 def test_publish_needs_id_token_write(tmp_path):
@@ -124,7 +125,7 @@ def test_setup_missing_input_is_an_error(tmp_path):
     assert "missing input 'aws_secret_id'" in messages(report)
 
 
-def test_wrong_credential_reference_is_an_error(tmp_path):
+def test_wrong_credential_reference_is_a_warning(tmp_path):
     write(
         tmp_path,
         "release.yml",
@@ -133,7 +134,21 @@ def test_wrong_credential_reference_is_an_error(tmp_path):
         ),
     )
     report = check_repository(tmp_path)
-    assert "must be ${{ secrets.AWS_SECRET_ID }}" in messages(report)
+    assert report.errors == [], messages(report)
+    assert "uses another name" in messages(report)
+
+
+def test_other_credential_names_are_warnings(tmp_path):
+    body = (
+        GOOD.replace("    environment: release\n", "    environment: release-signing\n")
+        .replace("secrets.AWS_ROLE_ARN", "vars.AWS_SIGNING_ROLE_ARN")
+        .replace("vars.AWS_REGION_NAME", "vars.AWS_SIGNING_REGION")
+        .replace("secrets.AWS_SECRET_ID", "vars.AWS_SIGNING_SECRET_ID")
+    )
+    write(tmp_path, "release.yml", body)
+    report = check_repository(tmp_path)
+    assert report.errors == [], messages(report)
+    assert len(report.warnings) == 4
 
 
 def test_no_workflow_uses_the_actions(tmp_path):

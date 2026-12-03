@@ -1,9 +1,10 @@
 """Optional GitHub settings checks, using the `gh` command.
 
 GitHub settings are not in the repository, so a static check cannot see them.
-These checks read presence only: the environment, its reviewers, the names of
-the secrets and variables, and the ruleset targets. No secret value is read or
-printed.
+These checks use the names the workflows actually reference: the environments,
+secrets, and variables that the setup steps name. A name that differs from the
+onboarding guide is a warning; a referenced name that does not exist is an
+error.
 
 Most of these endpoints need admin access. A check that cannot read one
 reports a warning rather than a failure, so the tool stays useful to a
@@ -18,10 +19,10 @@ import subprocess
 from pathlib import Path
 
 from abx_release_tools.checks import (
-    REQUIRED_SECRETS,
-    REQUIRED_VARS,
     SETUP_ENVIRONMENT,
     Finding,
+    referenced_credentials,
+    referenced_environments,
 )
 
 
@@ -68,7 +69,7 @@ def _names(root: Path, endpoint: str, key: str) -> set[str] | None:
 
 
 def check_github(root: Path, slug: str | None = None) -> list[Finding]:
-    """Check the GitHub settings the onboarding guide requires.
+    """Check the GitHub settings the workflows depend on.
 
     *slug* is set when the repository came from ``--repo``. Otherwise it is
     read from the git remote of *root*.
@@ -88,15 +89,36 @@ def check_github(root: Path, slug: str | None = None) -> list[Finding]:
         report("error", "cannot resolve the repository; run inside a checkout")
         return findings
 
-    endpoint = f"repos/{slug}/environments/{SETUP_ENVIRONMENT}"
-    result = _gh(["api", endpoint], root)
-    if result is None or result.returncode != 0:
-        report(
-            "error",
-            f"environment '{SETUP_ENVIRONMENT}' not found or not readable",
-        )
-        return findings
+    environments = referenced_environments(root)
+    for environment in sorted(environments):
+        result = _gh(["api", f"repos/{slug}/environments/{environment}"], root)
+        if result is None or result.returncode != 0:
+            report("error", f"environment '{environment}' not found or not readable")
+        elif environment != SETUP_ENVIRONMENT:
+            report(
+                "warn",
+                f"environment '{environment}' differs from the onboarding "
+                f"guide's '{SETUP_ENVIRONMENT}'",
+            )
 
+    if SETUP_ENVIRONMENT in environments:
+        _check_reviewers(root, slug, report)
+
+    secrets, variables = referenced_credentials(root)
+    _check_present(
+        root, slug, environments, "secret", "secrets", secrets, "error", report
+    )
+    _check_present(
+        root, slug, environments, "variable", "variables", variables, "warn", report
+    )
+    _check_rulesets(root, slug, report)
+    return findings
+
+
+def _check_reviewers(root: Path, slug: str, report) -> None:
+    result = _gh(["api", f"repos/{slug}/environments/{SETUP_ENVIRONMENT}"], root)
+    if result is None or result.returncode != 0:
+        return
     data = _parse(result) or {}
     rules = data.get("protection_rules") or []
     if not any(rule.get("type") == "required_reviewers" for rule in rules):
@@ -105,34 +127,43 @@ def check_github(root: Path, slug: str | None = None) -> list[Finding]:
             f"environment '{SETUP_ENVIRONMENT}' has no required reviewers",
         )
 
-    _check_present(
-        root, endpoint, "secret", "secrets", REQUIRED_SECRETS, "error", report
-    )
-    _check_present(
-        root, endpoint, "variable", "variables", REQUIRED_VARS, "warn", report
-    )
-    _check_rulesets(root, slug, report)
-    return findings
-
 
 def _check_present(
     root: Path,
-    environment_endpoint: str,
+    slug: str,
+    environments: set[str],
     kind: str,
     key: str,
-    required: tuple[str, ...],
+    required: set[str],
     missing_level: str,
     report,
 ) -> None:
-    """Check that each required name exists in the environment or the repository."""
-    present = _names(root, f"{environment_endpoint}/{key}", key)
-    if present is None:
-        report("warn", f"cannot read environment {kind}s; needs admin access")
+    """Check that each referenced name exists in an environment or the repository."""
+    if not required:
         return
 
-    for name in required:
+    endpoints = [f"repos/{slug}/actions/{key}"]
+    endpoints += [
+        f"repos/{slug}/environments/{environment}/{key}"
+        for environment in sorted(environments)
+    ]
+
+    present: set[str] = set()
+    readable = False
+    for endpoint in endpoints:
+        names = _names(root, endpoint, key)
+        if names is None:
+            continue
+        readable = True
+        present |= names
+
+    if not readable:
+        report("warn", f"cannot read {kind}s; needs admin access")
+        return
+
+    for name in sorted(required):
         if name not in present:
-            report(missing_level, f"environment {kind} {name} is missing")
+            report(missing_level, f"{kind} {name} is not defined")
 
 
 def _check_rulesets(root: Path, slug: str, report) -> None:

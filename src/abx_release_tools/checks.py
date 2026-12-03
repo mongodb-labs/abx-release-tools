@@ -26,6 +26,9 @@ _ABX_USES_RE = re.compile(
 )
 _SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 _RELEASE_FILE_RE = re.compile(r"release|publish", re.IGNORECASE)
+_EXPR_REF_RE = re.compile(
+    r"\$\{\{\s*(?P<kind>secrets|vars)\.(?P<name>[A-Za-z0-9_]+)\s*\}\}"
+)
 
 # Every action this repository ships, by the path a caller writes after
 # `abx-release-tools/actions/`.
@@ -260,14 +263,23 @@ def _check_jobs(name: str, document: dict, jobs: dict, report: Report) -> None:
 
         if setup_indexes:
             environment = _environment_name(job)
-            if environment != SETUP_ENVIRONMENT:
+            if environment is None:
                 report.findings.append(
                     Finding(
                         "error",
                         name,
-                        f"job '{job_name}': setup needs "
-                        f"'environment: {SETUP_ENVIRONMENT}' "
-                        f"(found {environment or 'none'})",
+                        f"job '{job_name}': setup needs an environment, "
+                        "because the role trust policy names one",
+                    )
+                )
+            elif environment != SETUP_ENVIRONMENT:
+                report.findings.append(
+                    Finding(
+                        "warn",
+                        name,
+                        f"job '{job_name}': setup uses environment "
+                        f"'{environment}'; the onboarding guide names it "
+                        f"'{SETUP_ENVIRONMENT}'",
                     )
                 )
 
@@ -317,12 +329,61 @@ def _check_setup_steps(name: str, jobs: dict, report: Report) -> None:
                 elif _canonical(value) != "${{" + expected + "}}":
                     report.findings.append(
                         Finding(
-                            "error",
+                            "warn",
                             name,
                             f"job '{job_name}': setup input '{input_name}' "
-                            f"must be ${{{{ {expected} }}}}",
+                            f"uses another name; the onboarding guide uses "
+                            f"${{{{ {expected} }}}}",
                         )
                     )
+
+
+def referenced_credentials(root: Path) -> tuple[set[str], set[str]]:
+    """Return the secret and variable names a repository passes to setup."""
+    secrets: set[str] = set()
+    variables: set[str] = set()
+    for path in workflow_files(root):
+        try:
+            document = yaml.safe_load(path.read_text())
+        except (OSError, yaml.YAMLError):
+            continue
+        if not isinstance(document, dict):
+            continue
+        for job in (document.get("jobs") or {}).values():
+            if not isinstance(job, dict):
+                continue
+            for step in job.get("steps") or []:
+                if not isinstance(step, dict):
+                    continue
+                reference = step.get("uses")
+                if not isinstance(reference, str):
+                    continue
+                match = _ABX_USES_RE.match(reference.strip())
+                if not match or match.group("path") != "setup":
+                    continue
+                for value in (step.get("with") or {}).values():
+                    for kind, name in _EXPR_REF_RE.findall(str(value)):
+                        (secrets if kind == "secrets" else variables).add(name)
+    return secrets, variables
+
+
+def referenced_environments(root: Path) -> set[str]:
+    """Return the environment names used by jobs that run abx actions."""
+    environments: set[str] = set()
+    for path in workflow_files(root):
+        try:
+            document = yaml.safe_load(path.read_text())
+        except (OSError, yaml.YAMLError):
+            continue
+        if not isinstance(document, dict):
+            continue
+        for job in (document.get("jobs") or {}).values():
+            if not isinstance(job, dict) or not _abx_uses("", job):
+                continue
+            environment = _environment_name(job)
+            if environment:
+                environments.add(environment)
+    return environments
 
 
 def describe_repository(root: Path) -> list[dict]:

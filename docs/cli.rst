@@ -36,9 +36,12 @@ Pin the tool to a commit SHA in a script or a CI job:
 
    uvx --from git+https://github.com/mongodb-labs/abx-release-tools@<sha> abx-release check
 
-Add ``--github`` to check the GitHub settings too. This needs the ``gh``
-command and an authenticated session. Some checks need repository admin;
-without it, they report a warning and the rest continue.
+Add ``--github`` to check the GitHub settings too. It uses the
+environment, secret, and variable names the workflows reference. A
+different name from the onboarding guide is a warning; a referenced name
+that does not exist is an error. This needs the ``gh`` command and an
+authenticated session. Some checks need repository admin; without it,
+they report a warning and the rest continue.
 
 .. code-block:: console
 
@@ -62,21 +65,22 @@ It reports an error when:
 - An action is not pinned to a 40-character commit SHA.
 - ``setup`` does not run before ``sbom``, ``gpg-sign``, ``authorized-pub``,
   or ``upload-s3-assets`` in the same job.
-- A job that runs ``setup`` does not declare ``environment: release``.
+- A job that runs ``setup`` declares no environment.
 - A job that runs ``python/publish`` or ``npm/publish`` does not declare
   ``permissions: id-token: write``.
-- A ``setup`` step does not set ``aws_role_arn`` to
-  ``${{ secrets.AWS_ROLE_ARN }}``, ``aws_secret_id`` to
-  ``${{ secrets.AWS_SECRET_ID }}``, or ``aws_region_name`` to
-  ``${{ vars.AWS_REGION_NAME }}``.
+- A ``setup`` step omits ``aws_role_arn``, ``aws_region_name``, or
+  ``aws_secret_id``.
 
 It reports a warning when a release-like workflow does not use the
-actions, or a referenced secret, variable, or ruleset is missing.
+actions, the environment or a ``setup`` input uses a name other than the
+one in the :doc:`onboarding guide <onboarding>`, or a referenced secret,
+variable, or ruleset is missing.
 
-The environment name is part of the contract. The AWS role trust policy
-binds the ``release`` environment, so another name cannot assume the
-role. The check uses the same names as the :doc:`onboarding guide
-<onboarding>`.
+The onboarding guide names the environment ``release`` and the
+credentials ``AWS_ROLE_ARN``, ``AWS_SECRET_ID``, and ``AWS_REGION_NAME``.
+The check warns when a workflow uses different names, because a role
+trust policy can name a different environment. A missing environment or
+input is an error.
 
 The check does not run a release. A pass means the workflow wiring is
 right. It does not prove that a release works. The IAM policy, the role
