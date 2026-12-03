@@ -68,11 +68,14 @@ def _names(root: Path, endpoint: str, key: str) -> set[str] | None:
     return {item.get("name") for item in data if isinstance(item, dict)}
 
 
-def check_github(root: Path, slug: str | None = None) -> list[Finding]:
+def check_github(
+    root: Path, slug: str | None = None, check_sast: bool = True
+) -> list[Finding]:
     """Check the GitHub settings the workflows depend on.
 
     *slug* is set when the repository came from ``--repo``. Otherwise it is
-    read from the git remote of *root*.
+    read from the git remote of *root*. Set *check_sast* to False when the
+    workflows already contain a SAST tool.
     """
     findings: list[Finding] = []
 
@@ -124,7 +127,8 @@ def check_github(root: Path, slug: str | None = None) -> list[Finding]:
         root, slug, environments, "variable", "variables", variables, "warn", report
     )
     _check_rulesets(root, slug, report)
-    _check_sast(root, slug, report)
+    if check_sast:
+        _check_sast(root, slug, report)
     return findings
 
 
