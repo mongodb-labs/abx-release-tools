@@ -39,7 +39,9 @@ Pin the tool to a commit SHA in a script or a CI job:
 Add ``--github`` to check the GitHub settings too. It uses the
 environment, secret, and variable names the workflows reference. A
 different name from the onboarding guide is a warning; a referenced name
-that does not exist is an error. This needs the ``gh`` command and an
+that does not exist is an error. If no abx workflow references an
+environment, secret, or variable, the output says the check was skipped,
+so an empty result is not a pass. This needs the ``gh`` command and an
 authenticated session. Some checks need repository admin; without it,
 they report a warning and the rest continue.
 

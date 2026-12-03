@@ -90,6 +90,11 @@ def check_github(root: Path, slug: str | None = None) -> list[Finding]:
         return findings
 
     environments = referenced_environments(root)
+    if not environments:
+        report(
+            "warn",
+            "no abx workflow references an environment; skipped environment checks",
+        )
     for environment in sorted(environments):
         result = _gh(["api", f"repos/{slug}/environments/{environment}"], root)
         if result is None or result.returncode != 0:
@@ -105,6 +110,11 @@ def check_github(root: Path, slug: str | None = None) -> list[Finding]:
         _check_reviewers(root, slug, report)
 
     secrets, variables = referenced_credentials(root)
+    if not secrets and not variables:
+        report(
+            "warn",
+            "no setup step references a secret or variable; skipped those checks",
+        )
     _check_present(
         root, slug, environments, "secret", "secrets", secrets, "error", report
     )
