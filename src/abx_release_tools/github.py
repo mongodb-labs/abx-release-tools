@@ -105,6 +105,8 @@ def check_github(root: Path, slug: str | None = None) -> list[Finding]:
                 f"environment '{environment}' differs from the onboarding "
                 f"guide's '{SETUP_ENVIRONMENT}'",
             )
+        else:
+            report("ok", f"environment '{environment}' exists")
 
     if SETUP_ENVIRONMENT in environments:
         _check_reviewers(root, slug, report)
@@ -131,7 +133,9 @@ def _check_reviewers(root: Path, slug: str, report) -> None:
         return
     data = _parse(result) or {}
     rules = data.get("protection_rules") or []
-    if not any(rule.get("type") == "required_reviewers" for rule in rules):
+    if any(rule.get("type") == "required_reviewers" for rule in rules):
+        report("ok", f"environment '{SETUP_ENVIRONMENT}' has required reviewers")
+    else:
         report(
             "error",
             f"environment '{SETUP_ENVIRONMENT}' has no required reviewers",
@@ -174,6 +178,8 @@ def _check_present(
     for name in sorted(required):
         if name not in present:
             report(missing_level, f"{kind} {name} is not defined")
+        else:
+            report("ok", f"{kind} {name} is defined")
 
 
 def _check_rulesets(root: Path, slug: str, report) -> None:
@@ -184,5 +190,7 @@ def _check_rulesets(root: Path, slug: str, report) -> None:
     data = _parse(result) or []
     targets = {item.get("target") for item in data if isinstance(item, dict)}
     for target in ("branch", "tag"):
-        if target not in targets:
+        if target in targets:
+            report("ok", f"{target} ruleset found")
+        else:
             report("warn", f"no {target} ruleset found")

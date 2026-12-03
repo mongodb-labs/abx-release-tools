@@ -84,6 +84,9 @@ The check warns when a workflow uses different names, because a role
 trust policy can name a different environment. A missing environment or
 input is an error.
 
+It prints ``ok`` for each check that passes, before the summary. The
+summary counts the passes, warnings, and errors.
+
 The check does not run a release. A pass means the workflow wiring is
 right. It does not prove that a release works. The IAM policy, the role
 trust policy, and the artifact contents are outside its scope.
