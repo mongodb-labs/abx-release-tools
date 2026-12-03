@@ -184,7 +184,7 @@ def check_practices(root: Path) -> list[Finding]:
     if sast:
         findings.append(Finding("ok", "practices", f"SAST detected ({sast})"))
     else:
-        findings.append(Finding("warn", "practices", "SAST not detected"))
+        findings.append(Finding(level, "practices", "SAST not detected"))
 
     dependabot = (root / ".github" / "dependabot.yml").exists() or (
         root / ".github" / "dependabot.yaml"

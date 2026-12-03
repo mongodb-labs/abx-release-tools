@@ -28,14 +28,20 @@ jobs:
 """
 
 
-def write(root: Path, body: str) -> None:
+def write(root: Path, body: str, name: str = "release.yml") -> None:
     directory = root / ".github" / "workflows"
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / "release.yml").write_text(body)
+    (directory / name).write_text(body)
 
 
 def test_check_reports_ready(tmp_path):
     write(tmp_path, GOOD)
+    write(
+        tmp_path,
+        "on: push\njobs:\n  analyze:\n    steps:\n"
+        "      - uses: github/codeql-action/analyze@v4\n",
+        "codeql.yml",
+    )
     result = runner.invoke(app, ["check", str(tmp_path)])
     assert result.exit_code == 0, result.output
     assert "ready" in result.output

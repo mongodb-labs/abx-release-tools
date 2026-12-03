@@ -25,6 +25,7 @@ Read the :doc:`onboarding guide <onboarding>` first.
    :maxdepth: 2
 
    Onboarding <onboarding>
+   SAST with CodeQL <sast>
    Setup action <setup>
    Artifact signing with Garasign <signing>
    Trusted publishing to PyPI <publishing>
