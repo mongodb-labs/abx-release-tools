@@ -64,8 +64,9 @@ uvx --from git+https://github.com/mongodb-labs/abx-release-tools abx-release che
 ```
 
 Run it after the onboarding steps. Add `--github` to check the GitHub
-settings, or `--repo <owner>/<repo>` to check a repository without a
-local clone. See [the readiness check docs](docs/cli.rst).
+settings (needs the [GitHub CLI](https://cli.github.com/manual/installation)),
+or `--repo <owner>/<repo>` to check a repository without a local clone.
+See [the readiness check docs](docs/cli.rst).
 
 ## Contributing
 

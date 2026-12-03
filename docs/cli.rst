@@ -43,9 +43,10 @@ that does not exist is an error. If no abx workflow references an
 environment, secret, or variable, the output says the check was skipped,
 so an empty result is not a pass. A name that a step uses only when that
 same name is set, such as ``if: vars.X != ''``, is optional and is not
-checked. This needs the ``gh`` command and an authenticated session.
-Some checks need repository admin; without it, they report a warning and
-the rest continue.
+checked. This needs the `GitHub CLI
+<https://cli.github.com/manual/installation>`_ and an authenticated
+session. Some checks need repository admin; without it, they report a
+warning and the rest continue.
 
 .. code-block:: console
 
