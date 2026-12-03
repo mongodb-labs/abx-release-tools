@@ -99,6 +99,10 @@ class Report:
     def warnings(self) -> list[Finding]:
         return [finding for finding in self.findings if finding.level == "warn"]
 
+    @property
+    def passes(self) -> list[Finding]:
+        return [finding for finding in self.findings if finding.level == "ok"]
+
 
 def workflow_files(root: Path) -> list[Path]:
     """Return the workflow files under *root*, in name order."""
@@ -230,8 +234,11 @@ def _check_workflow(path: Path, report: Report) -> bool:
         return False
 
     report.workflows.append(name)
+    known_ok = True
+    pinned_ok = True
     for use in uses:
         if use.path not in KNOWN_ACTIONS:
+            known_ok = False
             report.findings.append(
                 Finding(
                     "error",
@@ -240,6 +247,7 @@ def _check_workflow(path: Path, report: Report) -> bool:
                 )
             )
         if not use.pinned:
+            pinned_ok = False
             report.findings.append(
                 Finding(
                     "error",
@@ -250,13 +258,40 @@ def _check_workflow(path: Path, report: Report) -> bool:
             )
         report.actions.setdefault(use.path, []).append(use.ref)
 
-    _check_jobs(name, document, jobs, report)
-    _check_setup_steps(name, jobs, report)
+    if known_ok:
+        _ok(report, name, "action paths are known")
+    if pinned_ok:
+        _ok(report, name, "actions are pinned to a commit SHA")
+
+    order_ok, environment_ok, id_token_ok = _check_jobs(name, document, jobs, report)
+    if order_ok:
+        _ok(report, name, "setup runs before the actions that need it")
+    if environment_ok:
+        _ok(report, name, f"setup jobs declare environment: {SETUP_ENVIRONMENT}")
+    if id_token_ok:
+        _ok(report, name, "publish jobs declare id-token: write")
+
+    inputs_ok = _check_setup_steps(name, jobs, report)
+    if inputs_ok:
+        _ok(report, name, "setup inputs match the onboarding guide")
     return True
 
 
-def _check_jobs(name: str, document: dict, jobs: dict, report: Report) -> None:
-    """Check ordering, environment and permissions, one job at a time."""
+def _ok(report: Report, file: str, message: str) -> None:
+    report.findings.append(Finding("ok", file, message))
+
+
+def _check_jobs(
+    name: str, document: dict, jobs: dict, report: Report
+) -> tuple[bool | None, bool | None, bool | None]:
+    """Check ordering, environment and permissions, one job at a time.
+
+    Each return value is None when the check does not apply to the workflow.
+    """
+    order_ok: bool | None = None
+    environment_ok: bool | None = None
+    id_token_ok: bool | None = None
+
     for job_name, job in jobs.items():
         if not isinstance(job, dict):
             continue
@@ -272,9 +307,12 @@ def _check_jobs(name: str, document: dict, jobs: dict, report: Report) -> None:
         ]
         setup_indexes = setup_uses + simulated
         for use in uses:
-            if use.path in NEEDS_SETUP and not any(
-                index < use.index for index in setup_indexes
-            ):
+            if use.path not in NEEDS_SETUP:
+                continue
+            if order_ok is None:
+                order_ok = True
+            if not any(index < use.index for index in setup_indexes):
+                order_ok = False
                 report.findings.append(
                     Finding(
                         "error",
@@ -284,8 +322,11 @@ def _check_jobs(name: str, document: dict, jobs: dict, report: Report) -> None:
                 )
 
         if setup_uses:
+            if environment_ok is None:
+                environment_ok = True
             environment = _environment_name(job)
             if environment is None:
+                environment_ok = False
                 report.findings.append(
                     Finding(
                         "error",
@@ -295,6 +336,7 @@ def _check_jobs(name: str, document: dict, jobs: dict, report: Report) -> None:
                     )
                 )
             elif environment != SETUP_ENVIRONMENT:
+                environment_ok = False
                 report.findings.append(
                     Finding(
                         "warn",
@@ -306,8 +348,11 @@ def _check_jobs(name: str, document: dict, jobs: dict, report: Report) -> None:
                 )
 
         if any(use.path in NEEDS_ID_TOKEN for use in uses):
+            if id_token_ok is None:
+                id_token_ok = True
             permissions = _effective_permissions(document, job)
             if permissions.get("id-token") != "write":
+                id_token_ok = False
                 report.findings.append(
                     Finding(
                         "error",
@@ -317,14 +362,21 @@ def _check_jobs(name: str, document: dict, jobs: dict, report: Report) -> None:
                     )
                 )
 
+    return order_ok, environment_ok, id_token_ok
+
 
 def _canonical(value) -> str:
     """Remove whitespace so `${{secrets.X}}` and `${{ secrets.X }}` compare equal."""
     return re.sub(r"\s+", "", str(value))
 
 
-def _check_setup_steps(name: str, jobs: dict, report: Report) -> None:
-    """Check that each setup step uses the inputs the onboarding guide names."""
+def _check_setup_steps(name: str, jobs: dict, report: Report) -> bool | None:
+    """Check that each setup step uses the inputs the onboarding guide names.
+
+    Returns None when the workflow has no setup step.
+    """
+    seen = False
+    ok = True
     for job_name, job in jobs.items():
         if not isinstance(job, dict):
             continue
@@ -337,10 +389,12 @@ def _check_setup_steps(name: str, jobs: dict, report: Report) -> None:
             match = _ABX_USES_RE.match(reference.strip())
             if not match or match.group("path") != "setup":
                 continue
+            seen = True
             values = step.get("with") or {}
             for input_name, expected in SETUP_INPUTS.items():
                 value = values.get(input_name)
                 if not value:
+                    ok = False
                     report.findings.append(
                         Finding(
                             "error",
@@ -349,6 +403,7 @@ def _check_setup_steps(name: str, jobs: dict, report: Report) -> None:
                         )
                     )
                 elif _canonical(value) != "${{" + expected + "}}":
+                    ok = False
                     report.findings.append(
                         Finding(
                             "warn",
@@ -358,6 +413,7 @@ def _check_setup_steps(name: str, jobs: dict, report: Report) -> None:
                             f"${{{{ {expected} }}}}",
                         )
                     )
+    return ok if seen else None
 
 
 def referenced_credentials(root: Path) -> tuple[set[str], set[str]]:

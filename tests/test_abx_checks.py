@@ -56,6 +56,7 @@ def test_good_workflow_has_no_errors(tmp_path):
     report = check_repository(tmp_path)
     assert report.errors == [], messages(report)
     assert "python/publish" in report.actions
+    assert any(finding.level == "ok" for finding in report.findings)
 
 
 def test_unpinned_action_is_an_error(tmp_path):

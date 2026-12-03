@@ -86,11 +86,11 @@ def _print_report(report: Report, label: str) -> None:
         )
     )
 
+    styles = {"error": "bold red", "warn": "bold yellow", "ok": "green"}
     for finding in report.findings:
-        level_style = "bold red" if finding.level == "error" else "bold yellow"
         console.print(
             Text.assemble(
-                (finding.level, level_style),
+                (finding.level, styles.get(finding.level, "")),
                 ("  ", ""),
                 (finding.file, "bold"),
                 (": ", "dim"),
@@ -100,11 +100,15 @@ def _print_report(report: Report, label: str) -> None:
 
     errors = len(report.errors)
     warnings = len(report.warnings)
+    passed = len(report.passes)
     console.print()
     if errors:
         console.print(
             Panel(
-                Text(f"{errors} error(s), {warnings} warning(s)", style="bold red"),
+                Text(
+                    f"{errors} error(s), {warnings} warning(s), {passed} passed",
+                    style="bold red",
+                ),
                 border_style="red",
                 padding=(0, 1),
             )
@@ -112,7 +116,10 @@ def _print_report(report: Report, label: str) -> None:
         raise typer.Exit(1)
     console.print(
         Panel(
-            Text(f"ready: {warnings} warning(s)", style="bold green"),
+            Text(
+                f"ready: {passed} passed, {warnings} warning(s)",
+                style="bold green",
+            ),
             border_style="green",
             padding=(0, 1),
         )
