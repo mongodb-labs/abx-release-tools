@@ -11,14 +11,15 @@ file and keeps no list of repositories.
 
 To check a repository you do not have on disk, pass ``--repo``. The
 command shallow-clones the repository into a temporary directory, checks
-it, and removes the directory:
+it, and removes the directory. For example, to check
+``mongodb/strands-mongodb``:
 
 .. code-block:: console
 
-   uvx --from git+https://github.com/mongodb-labs/abx-release-tools abx-release check --repo owner/repo
+   uvx --from git+https://github.com/mongodb-labs/abx-release-tools abx-release check --repo mongodb/strands-mongodb
 
-``--repo`` accepts ``owner/repo`` or a GitHub URL. A Git clone is needed;
-the command does not use uncommitted local changes in this mode.
+``--repo`` accepts ``<owner>/<repo>`` or a GitHub URL. A Git clone is
+needed; the command does not use uncommitted local changes in this mode.
 
 Run the check
 -------------

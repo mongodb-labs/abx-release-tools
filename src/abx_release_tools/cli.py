@@ -33,7 +33,7 @@ def check(
     repo: str | None = typer.Option(
         None,
         "--repo",
-        help="owner/repo or GitHub URL to fetch instead of reading the path.",
+        help="<owner>/<repo> or GitHub URL to fetch instead of reading the path.",
     ),
     github: bool = typer.Option(
         False,
@@ -75,7 +75,7 @@ def list_workflows(
     repo: str | None = typer.Option(
         None,
         "--repo",
-        help="owner/repo or GitHub URL to fetch instead of reading the path.",
+        help="<owner>/<repo> or GitHub URL to fetch instead of reading the path.",
     ),
 ) -> None:
     """List the abx-release-tools actions each workflow uses."""
