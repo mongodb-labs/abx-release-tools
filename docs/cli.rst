@@ -64,7 +64,6 @@ What the check reports
 
 It reports an error when:
 
-- No workflow uses the actions in this repository.
 - An action path does not exist.
 - An action is not pinned to a 40-character commit SHA.
 - ``setup`` does not run before ``sbom``, ``gpg-sign``, ``authorized-pub``,
@@ -74,17 +73,40 @@ It reports an error when:
   ``permissions: id-token: write``.
 - A ``setup`` step omits ``aws_role_arn``, ``aws_region_name``, or
   ``aws_secret_id``.
+- A required release practice is missing. See below.
 
-It reports a warning when a release-like workflow does not use the
-actions, the environment or a ``setup`` input uses a name other than the
-one in the :doc:`onboarding guide <onboarding>`, or a referenced secret,
-variable, or ruleset is missing.
+It reports a warning when the environment or a ``setup`` input uses a
+name other than the one in the :doc:`onboarding guide <onboarding>`, or a
+referenced secret, variable, or ruleset is missing. If no workflow uses
+the actions, it reports a warning and checks for equivalent practices.
 
 The onboarding guide names the environment ``release`` and the
 credentials ``AWS_ROLE_ARN``, ``AWS_SECRET_ID``, and ``AWS_REGION_NAME``.
 The check warns when a workflow uses different names, because a role
 trust policy can name a different environment. A missing environment or
 input is an error.
+
+Release practices
+-----------------
+
+The check also looks for the SSDLC release practices, whether or not a
+workflow uses the actions in this repository. It detects:
+
+- SBOM generation: CycloneDX, Syft, cdxgen, or ``generate-sbom``.
+- Dependency scanning: the ``sbom`` action, Kondukto, pip-audit,
+  OSV-Scanner, Trivy, Snyk, or OWASP dependency-check.
+- Artifact signing or provenance: Garasign, ``gpg-sign``, cosign,
+  Sigstore, SLSA, in-toto, or PyPI and npm provenance.
+- SAST: CodeQL.
+- Dependency updates: a Dependabot configuration.
+- Release tracing: ``authorized-pub`` and ``upload-s3-assets``.
+- Trusted publishing: a PyPI or npm publish step in a job with
+  ``permissions: id-token: write`` and no stored token.
+
+A missing SBOM, dependency scan, or signing step is an error when the
+repository has a release workflow. A missing SAST, dependency update, or
+tracing practice is a warning. A publish step without
+``id-token: write``, or with a stored token, is an error.
 
 It prints ``ok`` for each check that passes, before the summary. The
 summary counts the passes, warnings, and errors.

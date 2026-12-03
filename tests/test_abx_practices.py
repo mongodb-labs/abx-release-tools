@@ -1,0 +1,112 @@
+"""Tests for release practice detection, independent of abx-release-tools."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from abx_release_tools.practices import check_practices
+
+
+def write(root: Path, name: str, body: str) -> None:
+    directory = root / ".github" / "workflows"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / name).write_text(body)
+
+
+def messages(findings) -> str:
+    return "\n".join(finding.message for finding in findings)
+
+
+TRUSTED = """
+on: release
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: pypa/gh-action-pypi-publish@release/v1
+"""
+
+
+def test_trusted_publishing_is_detected(tmp_path):
+    write(tmp_path, "release.yml", TRUSTED)
+    findings = check_practices(tmp_path)
+    assert "PyPI trusted publishing in job 'publish'" in messages(findings)
+
+
+def test_pypi_attestations_count_as_provenance(tmp_path):
+    write(tmp_path, "release.yml", TRUSTED)
+    findings = check_practices(tmp_path)
+    assert "artifact signing or provenance detected (PyPI attestations)" in messages(
+        findings
+    )
+
+
+def test_publish_without_id_token_is_an_error(tmp_path):
+    body = TRUSTED.replace("    permissions:\n      id-token: write\n", "")
+    write(tmp_path, "release.yml", body)
+    findings = check_practices(tmp_path)
+    assert any(
+        finding.level == "error"
+        and "needs 'permissions: id-token: write'" in finding.message
+        for finding in findings
+    )
+
+
+def test_publish_with_a_stored_token_is_an_error(tmp_path):
+    body = TRUSTED.replace(
+        "      - uses: pypa/gh-action-pypi-publish@release/v1",
+        "      - uses: pypa/gh-action-pypi-publish@release/v1\n"
+        "        with:\n"
+        "          password: secret",
+    )
+    write(tmp_path, "release.yml", body)
+    findings = check_practices(tmp_path)
+    assert any(
+        finding.level == "error" and "uses a stored token" in finding.message
+        for finding in findings
+    )
+
+
+def test_missing_practices_are_errors_in_a_release_workflow(tmp_path):
+    write(
+        tmp_path,
+        "release.yml",
+        "on: release\njobs:\n  build:\n    steps:\n      - run: echo hi\n",
+    )
+    findings = check_practices(tmp_path)
+    assert any(
+        finding.level == "error" and "SBOM generation not detected" in finding.message
+        for finding in findings
+    )
+
+
+def test_missing_practices_are_warnings_without_a_release_workflow(tmp_path):
+    write(
+        tmp_path,
+        "ci.yml",
+        "on: push\njobs:\n  test:\n    steps:\n      - run: echo hi\n",
+    )
+    findings = check_practices(tmp_path)
+    assert any(
+        finding.level == "warn" and "SBOM generation not detected" in finding.message
+        for finding in findings
+    )
+    assert not any(
+        finding.level == "error" and "not detected" in finding.message
+        for finding in findings
+    )
+
+
+def test_sast_and_dependency_updates_are_detected(tmp_path):
+    write(
+        tmp_path,
+        "codeql.yml",
+        "on: push\njobs:\n  analyze:\n    steps:\n"
+        "      - uses: github/codeql-action/analyze@v4\n",
+    )
+    (tmp_path / ".github" / "dependabot.yml").write_text("version: 2\n")
+    findings = check_practices(tmp_path)
+    assert "SAST detected" in messages(findings)
+    assert "dependency updates detected" in messages(findings)
