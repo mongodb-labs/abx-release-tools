@@ -11,8 +11,9 @@ and deploy, and operate and monitor. It aligns with `NIST SSDF <https://csrc.nis
 ABX releases can meet the SSDLC release phase requirements by using
 the GitHub Actions in this repository: :doc:`SilkBomb <scanning>` for
 the SBOM, :doc:`Garasign <signing>` for signatures, the
-:doc:`authorized-publication report <tracing>` for tracing, and
-:doc:`trusted publishing <publishing>` for PyPI. ABX repositories must
+:doc:`authorized-publication report <tracing>` for tracing, and trusted
+publishing for :doc:`PyPI <publishing>` and :doc:`npm <npm-publishing>`.
+ABX repositories must
 also have :ref:`protected branches and tags <protect-branches-and-tags>`,
 required review and checks, signed commits, and a MongoDB email
 address.
