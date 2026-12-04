@@ -141,6 +141,95 @@ def test_drivers_github_tools_post_publish_is_dependency_scanning(tmp_path):
     assert "dependency scanning detected" in messages(findings)
 
 
+def test_a_dry_run_workflow_is_detected(tmp_path):
+    write(tmp_path, "release.yml", TRUSTED)
+    write(
+        tmp_path,
+        "release-dry-run.yml",
+        "name: Release dry run\non: workflow_dispatch\njobs:\n"
+        "  dry-run:\n    steps:\n      - run: echo hi\n",
+    )
+    findings = check_practices(tmp_path)
+    assert "release dry run detected (release-dry-run.yml)" in messages(findings)
+
+
+def test_a_dry_run_input_is_detected(tmp_path):
+    write(tmp_path, "release.yml", TRUSTED)
+    write(
+        tmp_path,
+        "rehearse.yml",
+        "on: workflow_dispatch\njobs:\n  go:\n    steps:\n"
+        "      - uses: mongodb-labs/abx-release-tools/actions/upload-s3-assets@abc\n"
+        '        with:\n          dry_run: "true"\n',
+    )
+    findings = check_practices(tmp_path)
+    assert "release dry run detected (rehearse.yml)" in messages(findings)
+
+
+def test_a_publishing_workflow_is_not_a_dry_run(tmp_path):
+    write(tmp_path, "release.yml", TRUSTED)
+    findings = check_practices(tmp_path)
+    assert any(
+        finding.level == "warn" and "release dry run not detected" in finding.message
+        for finding in findings
+    )
+
+
+def test_a_manual_run_with_a_gated_publish_is_a_dry_run(tmp_path):
+    write(
+        tmp_path,
+        "release.yml",
+        """
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+jobs:
+  publish:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: pypa/gh-action-pypi-publish@release/v1
+""",
+    )
+    findings = check_practices(tmp_path)
+    assert "release dry run detected (release.yml)" in messages(findings)
+
+
+def test_an_ungated_publish_is_not_a_dry_run(tmp_path):
+    write(
+        tmp_path,
+        "release.yml",
+        """
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: pypa/gh-action-pypi-publish@release/v1
+""",
+    )
+    findings = check_practices(tmp_path)
+    assert "release dry run not detected" in messages(findings)
+
+
+def test_a_dry_run_is_not_required_without_a_release(tmp_path):
+    write(
+        tmp_path,
+        "ci.yml",
+        "on: push\njobs:\n  test:\n    steps:\n      - run: echo hi\n",
+    )
+    findings = check_practices(tmp_path)
+    assert not any("dry run" in finding.message for finding in findings)
+
+
 def test_zizmor_is_workflow_hardening(tmp_path):
     write(
         tmp_path,
