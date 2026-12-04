@@ -135,15 +135,16 @@ def _findings_panel(title: str, findings, show_file: bool) -> Panel:
 
 def _print_report(report: Report, label: str) -> None:
     console.print(
-        Text.assemble(
-            (label, "bold"),
-            (
-                f"  ({len(report.workflows)} workflow(s) use {ABX_REPO})",
-                "dim",
+        Panel(
+            Text(
+                f"{len(report.workflows)} workflow(s) use {ABX_REPO}",
+                style="dim",
             ),
+            title=Text(label, style="bold cyan"),
+            border_style="cyan",
+            padding=(0, 1),
         )
     )
-    console.print()
 
     groups = (
         (
