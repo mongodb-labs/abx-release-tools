@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import typer
-from rich.console import Console
+from rich.console import Console, Group
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
@@ -134,14 +134,29 @@ def _findings_panel(title: str, findings, show_file: bool) -> Panel:
 
 
 def _print_report(report: Report, label: str) -> None:
+    global_findings = [
+        finding for finding in report.findings if finding.file == ".github/workflows"
+    ]
+    header_lines = [
+        Text(f"{len(report.workflows)} workflow(s) use {ABX_REPO}", style="dim")
+    ]
+    if global_findings:
+        table = Table.grid(padding=(0, 2))
+        table.add_column(no_wrap=True)
+        table.add_column(overflow="fold")
+        for finding in global_findings:
+            table.add_row(_level_text(finding.level), Text(finding.message))
+        header_lines.append(Text(""))
+        header_lines.append(table)
+
+    header_errors = any(finding.level == "error" for finding in global_findings)
+    header_warnings = any(finding.level == "warn" for finding in global_findings)
+    header_border = "red" if header_errors else "yellow" if header_warnings else "cyan"
     console.print(
         Panel(
-            Text(
-                f"{len(report.workflows)} workflow(s) use {ABX_REPO}",
-                style="dim",
-            ),
+            Group(*header_lines),
             title=Text(label, style="bold cyan"),
-            border_style="cyan",
+            border_style=header_border,
             padding=(0, 1),
         )
     )
@@ -152,7 +167,8 @@ def _print_report(report: Report, label: str) -> None:
             [
                 finding
                 for finding in report.findings
-                if finding.file not in ("practices", "GitHub settings")
+                if finding.file
+                not in ("practices", "GitHub settings", ".github/workflows")
             ],
             True,
         ),
