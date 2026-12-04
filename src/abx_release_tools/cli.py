@@ -7,6 +7,7 @@ from pathlib import Path
 import typer
 from rich.console import Console, Group
 from rich.panel import Panel
+from rich.table import Table
 from rich.text import Text
 
 from abx_release_tools import __version__
@@ -88,6 +89,51 @@ def _print_error(error: Exception) -> None:
     console.print(Text.assemble(("error: ", "bold red"), (str(error), "")))
 
 
+_LEVEL_STYLES = {"error": "bold red", "warn": "bold yellow", "ok": "green"}
+
+
+def _level_text(level: str) -> Text:
+    return Text(level, style=_LEVEL_STYLES.get(level, ""))
+
+
+def _count_text(findings) -> str:
+    errors = sum(1 for finding in findings if finding.level == "error")
+    warnings = sum(1 for finding in findings if finding.level == "warn")
+    passed = sum(1 for finding in findings if finding.level == "ok")
+    parts = []
+    if errors:
+        parts.append(f"{errors} error(s)")
+    if warnings:
+        parts.append(f"{warnings} warning(s)")
+    if passed:
+        parts.append(f"{passed} passed")
+    return ", ".join(parts)
+
+
+def _findings_panel(title: str, findings, show_file: bool) -> Panel:
+    table = Table.grid(padding=(0, 2))
+    table.add_column(no_wrap=True)
+    if show_file:
+        table.add_column(no_wrap=True)
+    table.add_column(overflow="fold")
+
+    for finding in findings:
+        row = [_level_text(finding.level)]
+        if show_file:
+            row.append(Text(finding.file, style="bold"))
+        row.append(Text(finding.message))
+        table.add_row(*row)
+
+    errors = sum(1 for finding in findings if finding.level == "error")
+    warnings = sum(1 for finding in findings if finding.level == "warn")
+    border = "red" if errors else "yellow" if warnings else "green"
+    heading = Text.assemble(
+        (title, "bold"),
+        (f" ({_count_text(findings)})", "dim"),
+    )
+    return Panel(table, title=heading, border_style=border, padding=(0, 1))
+
+
 def _print_report(report: Report, label: str) -> None:
     header = Group(
         Text(label, style="bold"),
@@ -102,17 +148,34 @@ def _print_report(report: Report, label: str) -> None:
         )
     )
 
-    styles = {"error": "bold red", "warn": "bold yellow", "ok": "green"}
-    for finding in report.findings:
-        console.print(
-            Text.assemble(
-                (finding.level, styles.get(finding.level, "")),
-                ("  ", ""),
-                (finding.file, "bold"),
-                (": ", "dim"),
-                (finding.message, ""),
-            )
-        )
+    groups = (
+        (
+            "Workflow checks",
+            [
+                finding
+                for finding in report.findings
+                if finding.file not in ("practices", "GitHub settings")
+            ],
+            True,
+        ),
+        (
+            "Release practices",
+            [finding for finding in report.findings if finding.file == "practices"],
+            False,
+        ),
+        (
+            "GitHub settings",
+            [
+                finding
+                for finding in report.findings
+                if finding.file == "GitHub settings"
+            ],
+            False,
+        ),
+    )
+    for title, findings, show_file in groups:
+        if findings:
+            console.print(_findings_panel(title, findings, show_file))
 
     errors = len(report.errors)
     warnings = len(report.warnings)
