@@ -5,12 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 
 import typer
-from rich.console import Console, Group
+from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from abx_release_tools import __version__
 from abx_release_tools.checks import (
     ABX_REPO,
     Report,
@@ -135,18 +134,16 @@ def _findings_panel(title: str, findings, show_file: bool) -> Panel:
 
 
 def _print_report(report: Report, label: str) -> None:
-    header = Group(
-        Text(label, style="bold"),
-        Text(f"{len(report.workflows)} workflow(s) use {ABX_REPO}", style="dim"),
-    )
     console.print(
-        Panel(
-            header,
-            title=f"[bold cyan]abx-release {__version__}[/]",
-            border_style="cyan",
-            padding=(0, 1),
+        Text.assemble(
+            (label, "bold"),
+            (
+                f"  ({len(report.workflows)} workflow(s) use {ABX_REPO})",
+                "dim",
+            ),
         )
     )
+    console.print()
 
     groups = (
         (
