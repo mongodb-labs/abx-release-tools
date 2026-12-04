@@ -41,6 +41,7 @@ _PRACTICES = (
         "dependency scanning",
         (
             r"abx-release-tools/actions/sbom",
+            r"drivers-github-tools/(?:sbom|full-report|python/post-publish)",
             r"(?i)\bkondukto\b",
             r"(?i)pip-audit",
             r"(?i)osv-scanner",

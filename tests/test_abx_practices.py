@@ -130,6 +130,17 @@ def test_codeql_is_sast(tmp_path):
     assert "SAST detected" in messages(findings)
 
 
+def test_drivers_github_tools_post_publish_is_dependency_scanning(tmp_path):
+    write(
+        tmp_path,
+        "release.yml",
+        "on: release\njobs:\n  publish:\n    steps:\n"
+        "      - uses: mongodb-labs/drivers-github-tools/python/post-publish@abc\n",
+    )
+    findings = check_practices(tmp_path)
+    assert "dependency scanning detected" in messages(findings)
+
+
 def test_zizmor_is_workflow_hardening(tmp_path):
     write(
         tmp_path,
