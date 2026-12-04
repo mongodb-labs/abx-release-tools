@@ -115,12 +115,20 @@ tracing practice, or dry run is a warning. SAST is a warning because Semgrep cov
 can be central. A publish step without ``id-token: write``, or with a
 stored token, is an error.
 
-It prints ``ok`` for each check that passes, before the summary. The
-summary counts the passes, warnings, and errors.
-
 The check does not run a release. A pass means the workflow wiring is
 right. It does not prove that a release works. The IAM policy, the role
 trust policy, and the artifact contents are outside its scope.
+
+Output
+------
+
+The findings are grouped into panels: workflow checks, release practices,
+and GitHub settings. Each panel counts its passes, warnings, and errors.
+The summary at the end counts them all.
+
+.. image:: _static/abx-release-check.png
+   :alt: abx-release check output, with one panel per group of findings
+   :align: center
 
 Exit status
 -----------
