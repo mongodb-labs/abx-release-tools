@@ -15,6 +15,9 @@ Pymongo, motor, libmongocrypt, and strands-mongodb use it.
 MongoDB's SSDLC requirements do not name zizmor. It supports the Secure
 Code Management (GitHub) and supply-chain controls.
 
+``abx-release check`` reports ``ok`` when a workflow uses zizmor. It
+reports nothing when it is absent, because zizmor is optional.
+
 GitHub Actions
 --------------
 

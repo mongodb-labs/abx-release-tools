@@ -130,6 +130,29 @@ def test_codeql_is_sast(tmp_path):
     assert "SAST detected" in messages(findings)
 
 
+def test_zizmor_is_workflow_hardening(tmp_path):
+    write(
+        tmp_path,
+        "zizmor.yml",
+        "on: push\njobs:\n  scan:\n    steps:\n"
+        "      - uses: zizmorcore/zizmor-action@abc\n",
+    )
+    findings = check_practices(tmp_path)
+    assert "workflow hardening detected (zizmorcore/zizmor-action)" in messages(
+        findings
+    )
+
+
+def test_zizmor_absence_is_not_reported(tmp_path):
+    write(
+        tmp_path,
+        "release.yml",
+        "on: release\njobs:\n  build:\n    steps:\n      - run: echo hi\n",
+    )
+    findings = check_practices(tmp_path)
+    assert not any("zizmor" in finding.message for finding in findings)
+
+
 def test_sast_and_dependency_updates_are_detected(tmp_path):
     write(
         tmp_path,

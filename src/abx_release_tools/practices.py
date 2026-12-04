@@ -70,6 +70,10 @@ _SAST = (
     r"drivers-github-tools/codeql",
     r"github/codeql-action",
 )
+_HARDENING = (
+    r"zizmorcore/zizmor-action",
+    r"(?i)\bzizmor\b",
+)
 SAST_WORKFLOW_MISSING = "SAST not detected in the workflows"
 _TRACING = (
     r"abx-release-tools/actions/authorized-pub",
@@ -191,6 +195,12 @@ def check_practices(root: Path) -> list[Finding]:
         findings.append(Finding("ok", "practices", f"SAST detected ({sast})"))
     else:
         findings.append(Finding("warn", "practices", SAST_WORKFLOW_MISSING))
+
+    hardening = _evidence(text, _HARDENING)
+    if hardening:
+        findings.append(
+            Finding("ok", "practices", f"workflow hardening detected ({hardening})")
+        )
 
     dependabot = (root / ".github" / "dependabot.yml").exists() or (
         root / ".github" / "dependabot.yaml"
