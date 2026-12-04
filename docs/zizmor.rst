@@ -52,5 +52,4 @@ Add ``.github/zizmor.yml`` to set the pin policy:
        config:
          policies:
            actions/*: ref-pin
-           mongodb-labs/drivers-github-tools/*: hash-pin
-           mongodb-labs/drivers-evergreen-tools: hash-pin
+           mongodb-labs/abx-release-tools/*: hash-pin
