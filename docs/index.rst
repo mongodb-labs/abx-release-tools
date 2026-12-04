@@ -40,3 +40,4 @@ All steps run on GitHub Actions.
    :caption: References
 
    SAST <sast>
+   Workflow hardening with zizmor <zizmor>
