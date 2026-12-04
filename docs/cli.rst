@@ -104,10 +104,14 @@ workflow uses the actions in this repository. It detects:
 - Release tracing: ``authorized-pub`` and ``upload-s3-assets``.
 - Trusted publishing: a PyPI or npm publish step in a job with
   ``permissions: id-token: write`` and no stored token.
+- A release dry run, in either form: a separate workflow that does not
+  publish and says "dry run" or passes ``dry_run: "true"``, or a release
+  workflow with ``workflow_dispatch`` whose publish jobs are gated on
+  ``github.event_name``.
 
 A missing SBOM, dependency scan, or signing step is an error when the
-repository has a release workflow. A missing SAST, dependency update, or
-tracing practice is a warning. SAST is a warning because Semgrep coverage
+repository has a release workflow. A missing SAST, dependency update,
+tracing practice, or dry run is a warning. SAST is a warning because Semgrep coverage
 can be central. A publish step without ``id-token: write``, or with a
 stored token, is an error.
 

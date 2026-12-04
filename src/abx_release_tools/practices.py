@@ -75,6 +75,14 @@ _HARDENING = (
     r"zizmorcore/zizmor-action",
     r"(?i)\bzizmor\b",
 )
+# A dry run exercises the release actions without publishing. It is detected
+# from the workflow name or a dry_run input, not the file name, because a
+# repository can name the file anything.
+_DRY_RUN_NAME_RE = re.compile(r"(?i)dry[\s_-]?run")
+_DRY_RUN_INPUT_RE = re.compile(r"(?i)dry[_-]?run:\s*['\"]?true")
+# A workflow can be its own dry run: `workflow_dispatch` runs everything, and
+# the publish jobs are gated on the release event.
+_EVENT_GATE_RE = re.compile(r"github\.event_name\s*==")
 SAST_WORKFLOW_MISSING = "SAST not detected in the workflows"
 _TRACING = (
     r"abx-release-tools/actions/authorized-pub",
@@ -154,6 +162,47 @@ def _has_release(documents) -> bool:
     return False
 
 
+def _dry_run(documents) -> str | None:
+    """Return the file name of a release dry-run workflow, if there is one.
+
+    A dry run is a workflow whose name says so, or one that passes a true
+    ``dry_run`` input to an action. It must not publish.
+    """
+    for path, text, document in documents:
+        if document is None:
+            continue
+
+        if _publish_steps([(path, text, document)]):
+            # The workflow publishes, so it is a dry run only when a manual
+            # trigger runs it with the publish jobs gated on the event.
+            triggers = document.get(True) or document.get("on") or {}
+            manual = isinstance(triggers, dict) and "workflow_dispatch" in triggers
+            if manual and _gates_publish_on_event(document):
+                return path.name
+            continue
+
+        name = str(document.get("name") or "")
+        named = _DRY_RUN_NAME_RE.search(name) or _DRY_RUN_NAME_RE.search(path.stem)
+        if named or _DRY_RUN_INPUT_RE.search(text):
+            return path.name
+    return None
+
+
+def _gates_publish_on_event(document: dict) -> bool:
+    """Return True when every publishing job is gated on the event name."""
+    gated = False
+    for job_name, job in (document.get("jobs") or {}).items():
+        if not isinstance(job, dict):
+            continue
+        if not _publish_steps([(Path(str(job_name)), "", {"jobs": {job_name: job}})]):
+            continue
+        condition = job.get("if")
+        if not isinstance(condition, str) or not _EVENT_GATE_RE.search(condition):
+            return False
+        gated = True
+    return gated
+
+
 def _evidence(text: str, patterns) -> str | None:
     for pattern in patterns:
         match = re.search(pattern, text)
@@ -196,6 +245,14 @@ def check_practices(root: Path) -> list[Finding]:
         findings.append(Finding("ok", "practices", f"SAST detected ({sast})"))
     else:
         findings.append(Finding("warn", "practices", SAST_WORKFLOW_MISSING))
+
+    dry_run = _dry_run(documents)
+    if dry_run:
+        findings.append(
+            Finding("ok", "practices", f"release dry run detected ({dry_run})")
+        )
+    elif release:
+        findings.append(Finding("warn", "practices", "release dry run not detected"))
 
     hardening = _evidence(text, _HARDENING)
     if hardening:
