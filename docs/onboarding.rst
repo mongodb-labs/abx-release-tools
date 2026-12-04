@@ -239,6 +239,7 @@ the order the release needs them.
 .. code-block:: text
 
    .github/workflows/
+   ├── codeql.yml          # SAST, if not covered centrally
    └── release-python.yml
        ├── build
        ├── sign
