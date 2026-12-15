@@ -73,8 +73,21 @@ GitHub Settings: protect the branches and tags
 
 Under Settings → Rules → Rulesets, create or modify a branch ruleset and
 a tag ruleset. The SSDLC requires signed commits and protected
-branches and tags. The ruleset contents are in the ABX release how-to
-guides.
+branches and tags.
+
+Branch ruleset. Target: branch. Apply to the default branch.
+
+- Require a pull request before merging: at least one approval, code
+  owner review, and approval of the most recent push.
+- Require status checks to pass, including the SAST check.
+- Require signed commits.
+- Block force pushes.
+- Restrict deletions.
+
+Tag ruleset. Target: tag. Apply to release tags, for example ``v*``.
+
+- Restrict creations to the release team and the release workflow.
+- Restrict deletions.
 
 .. _onboarding-aws-secret:
 
